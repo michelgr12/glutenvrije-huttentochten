@@ -21,3 +21,7 @@ Open daarna http://localhost:8000.
 ## Foto's
 
 De foto's in `img/` komen van Unsplash (Unsplash-licentie). Per foto staan de fotograaf, de link en de plek in `data/fotos.json`; de site toont die bij elke foto en als lijst op de pagina Over. `img/<naam>.jpg` is 1800×960 voor koppen, `img/<naam>-k.jpg` 760×500 voor kaarten.
+
+## GPX en hoogteprofielen
+
+`python3 tools/gpx.py` haalt per verbinding uit `data/routes.json` een route op bij BRouter (profiel hiking-mountain) en maakt `gpx/<tocht>.gpx`, `gpx/etappes/<van>-<naar>.gpx` en `data/profielen.json`. De ruwe BRouter-antwoorden staan in `tools/brouter/`, zodat een tweede run niets opnieuw ophaalt. Een routeplanner kiest niet altijd het gangbare pad: controleer nieuwe etappes op een wandelkaart.
