@@ -166,5 +166,86 @@
 ],
 "deel": "tmb",
 "foto": "aosta"
+},
+{
+"id": "treviso",
+"type": "standplaats",
+"n": "Standplaats Rifugio Treviso",
+"land": "Italië, Primiero (Trentino)",
+"dagen": "4 dagen",
+"niveau": "Bergpaden, één dag EE (T3)",
+"kort": "Drie nachten in dezelfde hut in de stille Val Canali, met elke dag een tocht met lichte rugzak. Rifugio Treviso staat op de lijst van de Italiaanse coeliakievereniging AIC. Je legt je dieet maar één keer uit.",
+"s": [
+"trev"
+],
+"punten": {
+"p-cantgal": {
+"n": "Cant del Gal",
+"h": 1184,
+"lat": 46.21716,
+"lon": 11.87833
+},
+"p-canali": {
+"n": "Passo Canali",
+"h": 2469,
+"lat": 46.25535,
+"lon": 11.9015
+},
+"p-oltro": {
+"n": "Forcella d'Oltro",
+"h": 2095,
+"lat": 46.22325,
+"lon": 11.91176
+}
+},
+"dagtochten": [
+{
+"id": "trev-aankomst",
+"n": "Van Cant del Gal naar de hut",
+"r": [
+"p-cantgal",
+"trev"
+],
+"soort": "heen"
+},
+{
+"id": "trev-canali",
+"n": "Passo Canali, heen en terug",
+"r": [
+"trev",
+"p-canali",
+"trev"
+],
+"t3": true
+},
+{
+"id": "trev-oltro",
+"n": "Forcella d'Oltro, heen en terug",
+"r": [
+"trev",
+"p-oltro",
+"trev"
+]
+},
+{
+"id": "trev-vertrek",
+"n": "Via de Troi dei Todeschi terug naar het dal",
+"r": [
+"trev",
+[
+46.22712,
+11.90198
+],
+"p-cantgal"
+],
+"soort": "terug"
+}
+],
+"tips": [
+"Rifugio Treviso staat op de AIC-lijst van 2023. Vraag bij het reserveren of dat nog zo is.",
+"Neem voor de dagtochten zelf een glutenvrije lunch mee, of vraag de hut of ze een lunchpakket kunnen maken.",
+"Ga alleen bij droog weer naar de Passo Canali: het puin bovenin is glad als het nat is."
+],
+"foto": "castrozzalago"
 }
 ]

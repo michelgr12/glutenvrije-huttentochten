@@ -29,3 +29,7 @@ De foto's in `img/` komen van Unsplash (Unsplash-licentie). Per foto staan de fo
 ## Beschrijvingen
 
 `data/verhalen.json` bevat per tocht een inleiding, praktische informatie, extra foto's en bronnen, en per etappe (`van-naar`, in looprichting) een beschrijving. Alles is uit online bronnen samengesteld en nog niet zelf gelopen.
+
+## Standplaatstochten
+
+Een tocht met `"type": "standplaats"` in `data/tochten.json` heeft één hut (`s`), losse punten onderweg (`punten`) en een lijst `dagtochten`. Elke dag heeft een route `r` over hut-id's, punt-id's of losse coördinaten `[lat, lon]`. `tools/gpx.py` haalt per dag een route op bij BRouter en schrijft `gpx/dagtochten/<id>.gpx`, `data/dagtochten.json` (afstand, stijgen, dalen, lijn voor de schets) en het profiel `dt-<id>` in `data/profielen.json`. De dagteksten staan in `data/verhalen.json` onder `etappes` met sleutel `dt-<id>`.

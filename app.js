@@ -47,7 +47,7 @@ Many thanks and kind regards,
 (name)`
 };
 
-Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/base.json', 'data/fotos.json', 'data/profielen.json', 'data/verhalen.json'].map(load)).then(([H, R, T, B, F, PR, V]) => {
+Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/base.json', 'data/fotos.json', 'data/profielen.json', 'data/verhalen.json', 'data/dagtochten.json'].map(load)).then(([H, R, T, B, F, PR, V, DT]) => {
  const by = Object.fromEntries(H.map(h => [h.id, h]));
  // graaf van looptijden, beide richtingen
  const E = {};
@@ -69,6 +69,15 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
  // tochten: etappes uitrekenen
  for (const t of T) {
   t.items = [];
+  if (t.type === 'standplaats') {
+   // één hut, elke dag een tocht; punten onderweg (parkeerplaats, pas) komen in by met pt: true
+   for (const [k, v] of Object.entries(t.punten)) by[k] ??= {...v, id: k, pt: true};
+   t.dt = t.dagtochten.map(d => { const x = DT[d.id]; return {...d, m: x.m, up: x.up, dn: x.dn, ll: x.ll, t: din(x.m, x.up, x.dn), t3: !!d.t3}; });
+   t.items = [{id: t.s[0]}]; t.huts = [t.s[0]];
+   t.km = t.dt.reduce((a, d) => a + d.m, 0); t.up = t.dt.reduce((a, d) => a + d.up, 0); t.uur = t.dt.reduce((a, d) => a + d.t, 0);
+   t.top = Math.max(...t.dt.map(d => Math.max(...PR['dt-' + d.id].map(q => q[1])))); t.gaps = 0;
+   continue;
+  }
   for (const s of t.s) {
    const last = t.items[t.items.length - 1];
    if (typeof s === 'object') { if (last) last.after = {gap: s.gap}; continue; }
@@ -94,6 +103,23 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
  const legProf = (a, b) => { if (PR[`${a}-${b}`]) return PR[`${a}-${b}`]; const p = PR[`${b}-${a}`]; if (!p) return null; const L = p[p.length - 1][0]; return p.map(([d, e]) => [L - d, e]).reverse(); };
  const profPts = t => {
   const segs = [[]]; let x = 0;
+  if (t.dt) {
+   // per dag een stuk profiel; de hut alleen de eerste keer met naam
+   let named = new Set();
+   t.dt.forEach((d, di) => {
+    const p = PR['dt-' + d.id], L = p[p.length - 1][0], stops = d.r.filter(r => typeof r === 'string').map(r => by[r]);
+    const a = stops[0], b = stops[stops.length - 1], seg = [];
+    const mk = (h, px, leg) => { const o = {x: px, y: h.h || 0, hut: h, leg, nolab: named.has(h.id)}; named.add(h.id); return o; };
+    seg.push(mk(a, x, d));
+    const pts = p.slice(1, -1).map(([q, e]) => ({x: x + q, y: e}));
+    const top = pts.reduce((m, q) => q.y > (m?.y ?? -1) ? q : m, null);
+    if (top && top.y > Math.max(a.h || 0, b.h || 0) + 60) { top.peak = true; top.real = true; }
+    seg.push(...pts); x += L;
+    seg.push(mk(b, x, null));
+    segs[di] = seg;
+   });
+   return {segs, len: x};
+  }
   for (const it of t.items) {
    const h = by[it.id], y = h.h || 0;
    segs[segs.length - 1].push({x, y, hut: h, leg: it.after && !it.after.gap ? it.after : null});
@@ -152,14 +178,15 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
    if (big) g += `<path d="${d}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
    g += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${big ? 3 : 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
-  const huts = S.flat().filter(p => p.hut), many = huts.length > 6 || W < 600;
+  const huts = S.flat().filter(p => p.hut), many = huts.filter(p => !p.nolab).length > 6 || W < 600;
   const boxes = [], free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const span = (x, a, w) => a === 'start' ? [x, x + w] : a === 'end' ? [x - w, x] : [x - w / 2, x + w / 2];
   if (big) huts.forEach(p => { g += `<line x1="${p.X.toFixed(1)}" x2="${p.X.toFixed(1)}" y1="${(p.Y + 10).toFixed(1)}" y2="${base}" stroke="rgba(255,255,255,.45)" stroke-dasharray="1 4" stroke-linecap="round" stroke-width="2"/>`; });
   // namen van de hutten: boven het huisje, of eronder als er geen plek is
   if (big) huts.forEach((p, i) => {
+   if (p.nolab || (many && p.hut.pt)) return;
    const a = i === 0 ? 'start' : i === huts.length - 1 ? 'end' : 'middle', x = p.X + (a === 'start' ? -8 : a === 'end' ? 8 : 0);
-   const name = many ? String(i + 1) : p.hut.n, w = Math.max(name.length * 8.4, many ? 14 : 56), [x0, x1] = span(x, a, w);
+   const name = many && !t.dt ? String(i + 1) : p.hut.n, w = Math.max(name.length * 8.4, many ? 14 : 56), [x0, x1] = span(x, a, w);
    const up = [x0 - 4, p.Y - 50, x1 + 4, p.Y - 12], dn = [x0 - 4, p.Y + 14, x1 + 4, p.Y + 52];
    const b = free(up) || !free(dn) ? up : dn, y = b === up ? p.Y - 34 : p.Y + 30;
    boxes.push(b, [p.X - 10, p.Y - 12, p.X + 10, p.Y + 10]);
@@ -181,13 +208,14 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
     g += `<path d="M${pk.X.toFixed(1)} ${(pk.Y - 13).toFixed(1)}l5 8h-10z" fill="#fff"/>` + (lab ? txt(pk.X, pk.Y - 18, nf(r10(pk.y)) + ' m', 'middle', 600, 'rgba(255,255,255,.9)', 12) : '');
    }));
   }
-  huts.forEach(p => { g += house(p.X, p.Y - (big ? 3 : 2), big ? 9 : 5.5, `var(--${p.hut.z})`); });
+  huts.forEach(p => { g += p.hut.pt ? `<circle cx="${p.X.toFixed(1)}" cy="${(p.Y - 1).toFixed(1)}" r="${big ? 5 : 3.5}" fill="#fff" stroke="rgba(9,28,42,.6)" stroke-width="2"/>` : house(p.X, p.Y - (big ? 3 : 2), big ? 9 : 5.5, `var(--${p.hut.z})`); });
   svg.innerHTML = g;
  };
  const profObs = new ResizeObserver(es => { for (const e of es) { const s = e.target, t = T.find(x => x.id === s.dataset.t); if (t) drawProf(s, t, s.dataset.mode); } });
  const mountProfiles = root => root.querySelectorAll('svg[data-t]').forEach(s => { drawProf(s, T.find(x => x.id === s.dataset.t), s.dataset.mode); profObs.observe(s); });
 
  const sketch = (t, w = 420, hgt = 300) => {
+  if (t.dt) return sketchDT(t, w, hgt);
   const p = t.huts.map(i => by[i]), la = p.map(h => h.lat), lo = p.map(h => h.lon);
   const x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la);
   const k = Math.cos((y0 + y1) / 2 * Math.PI / 180), sx = (x1 - x0) * k || .01, sy = (y1 - y0) || .01, s = Math.min((w - 60) / sx, (hgt - 50) / sy);
@@ -196,7 +224,19 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   t.items.forEach((it, i) => { const h = by[it.id]; d += (i && !t.items[i - 1].after?.gap ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(h).toFixed(1); });
   return `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Schets van de route ${esc(t.n)}, noorden boven"><path d="${d}" fill="none" stroke="var(--redt)" stroke-width="3" stroke-dasharray="8 5" stroke-linecap="round"/>${p.map((h, i) => `<circle cx="${X(h).toFixed(1)}" cy="${Y(h).toFixed(1)}" r="9" fill="var(--${h.z})" stroke="var(--bg)" stroke-width="2"/><text x="${X(h).toFixed(1)}" y="${(Y(h) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${i + 1}</text>`).join('')}<text x="${w - 12}" y="22" text-anchor="end" font-size="13" fill="var(--mut)">N ↑</text></svg>`;
  };
- const card = t => `<a class="card" href="#tocht-${t.id}"><div class="pic">${img(t.foto, true)}<span class="d">${esc(t.dagen)}</span><svg data-t="${t.id}" data-mode="small" aria-hidden="true"></svg></div><div class="bd"><h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)}</span><span>${esc(t.kort)}</span><div class="chips"><span>${t.huts.length} hutten</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span></div></div></a>`;
+ // schets van een standplaats: elke dag een eigen lijn rond de hut
+ const sketchDT = (t, w, hgt) => {
+  const all = t.dt.flatMap(d => d.ll), la = all.map(q => q[0]), lo = all.map(q => q[1]);
+  const x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la);
+  const k = Math.cos((y0 + y1) / 2 * Math.PI / 180), s = Math.min((w - 60) / ((x1 - x0) * k || .01), (hgt - 50) / ((y1 - y0) || .01));
+  const X = q => w / 2 + ((q[1] - (x0 + x1) / 2) * k) * s, Y = q => hgt / 2 - (q[0] - (y0 + y1) / 2) * s;
+  const dash = ['', '8 5', '2 5', '12 4 2 4'];
+  const lines = t.dt.map((d, i) => `<path d="${d.ll.map((q, j) => (j ? 'L' : 'M') + X(q).toFixed(1) + ' ' + Y(q).toFixed(1)).join('')}" fill="none" stroke="var(--redt)" stroke-width="3" stroke-dasharray="${dash[i % 4]}" stroke-linecap="round" stroke-linejoin="round" opacity="${i % 2 ? .75 : 1}"/>`).join('');
+  const pts = [...new Set(t.dt.flatMap(d => d.r.filter(r => typeof r === 'string')))].map(r => by[r]);
+  const lab = (h, i) => { const q = [h.lat, h.lon], x = X(q), y = Y(q); return h.pt ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${(x + 9).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="12" fill="var(--ink)">${esc(h.n)}</text>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="var(--${h.z})" stroke="var(--bg)" stroke-width="2"/><text x="${(x + 13).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="13" font-weight="800" fill="var(--ink)">${esc(h.n)}</text>`; };
+  return `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Schets van de dagtochten rond ${esc(by[t.s[0]].n)}, noorden boven">${lines}${pts.filter(h => h.pt).map(lab).join('')}${pts.filter(h => !h.pt).map(lab).join('')}<text x="${w - 12}" y="22" text-anchor="end" font-size="13" fill="var(--mut)">N ↑</text></svg>`;
+ };
+ const card = t => `<a class="card" href="#tocht-${t.id}"><div class="pic">${img(t.foto, true)}<span class="d">${esc(t.dagen)}</span><svg data-t="${t.id}" data-mode="small" aria-hidden="true"></svg></div><div class="bd"><h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)}</span><span>${esc(t.kort)}</span><div class="chips"><span>${t.dt ? 'standplaats' : t.huts.length + ' hutten'}</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span></div></div></a>`;
  $('cards').innerHTML = T.map(card).join('');
  $('cards-home').innerHTML = T.filter(t => ['rosengarten', 'tmb-west', 'vanoise'].includes(t.id)).map(card).join('');
  mountProfiles(document);
@@ -213,7 +253,12 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   const t = T.find(x => x.id === id); if (!t) return go('tochten');
   const legTxt = (l, dag) => l.gap ? `<b>Geen hut uit de lijst.</b> ${esc(l.gap)}` : `<span>${t.gaps ? 'Naar' : `<b>Dag ${dag}</b> naar`} ${esc(by[l.to].n)}</span><span class="t">${uur(l.t)}</span><span>${km(l.m)} • ${r10(l.up)} m op • ${r10(l.dn)} m af${l.t3 ? ' • <b>T3</b>' : ''}</span><span class="lk"><a href="${esc(komoot([l.from, l.to], 13))}" target="_blank" rel="noopener">Komoot</a> <a href="gpx/etappes/${l.from}-${l.to}.gpx" download>GPX</a></span>`;
   let dag = 1;
-  const days = t.items.map((it, i) => { const h = by[it.id];
+  const hutBlk = (h, no) => `<div class="day"><div class="no">${no}</div><div class="hut" style="--c:var(--${h.z})"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3><span class="alt">${h.h ? nf(h.h) + ' m • ' : ''}${esc(h.w)}</span><br><span class="badge" style="--c:var(--${h.z});margin-top:8px">${dot(h.z)}${Z[h.z]}</span><p>${esc(h.t)}</p></div></div>`;
+  // haltes voor Komoot: zonder losse coördinaten, heen-en-terug alleen tot het keerpunt
+  const dtStops = d => { const r = d.r.filter(x => typeof x === 'string'); return r.length > 2 && r[0] === r[r.length - 1] ? r.slice(0, -1) : r; };
+  const dtWalk = (d, i) => `<div class="walk"><span class="rail"></span><div><div class="sg"><span><b>Dag ${i + 1}</b> ${esc(d.n)}</span><span class="t">${uur(d.t)}</span><span>${km(d.m)} • ${r10(d.up)} m op • ${r10(d.dn)} m af${d.t3 ? ' • <b>EE (T3)</b>' : ''}</span><span class="lk"><a href="${esc(komoot(dtStops(d), 13))}" target="_blank" rel="noopener">Komoot</a> <a href="gpx/dagtochten/${d.id}.gpx" download>GPX</a></span></div>${V.etappes['dt-' + d.id] ? `<p class="ver">${esc(V.etappes['dt-' + d.id])}</p>` : ''}</div></div>`;
+  const days = t.dt ? (() => { const n = t.dt.length - 1, hv = t.dt.findIndex(d => d.soort === 'heen');
+   return t.dt.map((d, i) => dtWalk(d, i) + (i === hv ? hutBlk(by[t.s[0]], `nachten<b>1-${n}</b>`) : '')).join(''); })() : t.items.map((it, i) => { const h = by[it.id];
    const hut = `<div class="day"><div class="no">nacht<b>${i + 1}</b></div><div class="hut" style="--c:var(--${h.z})"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3><span class="alt">${h.h ? nf(h.h) + ' m • ' : ''}${esc(h.w)}</span><br><span class="badge" style="--c:var(--${h.z});margin-top:8px">${dot(h.z)}${Z[h.z]}</span><p>${esc(h.t)}</p></div></div>`;
    const vt = it.after && !it.after.gap ? V.etappes[`${it.after.from}-${it.after.to}`] : '';
    const w = it.after ? `<div class="walk${it.after.gap ? ' gap' : ''}"><span class="rail"></span><div><div class="sg">${legTxt(it.after, ++dag)}</div>${vt ? `<p class="ver">${esc(vt)}</p>` : ''}</div></div>` : '';
@@ -223,7 +268,7 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   const vh = V.tochten[t.id] || {}, gf = (vh.fotos || []).filter(k => k !== t.foto && F[k]);
   const gal = gf.length ? `<div class="w"><div class="gal">${gf.map(k => `<figure><a href="img/${k}.jpg" target="_blank" rel="noopener">${img(k, true)}</a><figcaption>${esc(F[k].o)}. Foto: <a href="https://unsplash.com/@${F[k].a}${UTM}" target="_blank" rel="noopener">${esc(F[k].n)}</a> / <a href="https://unsplash.com/photos/${F[k].p}${UTM}" target="_blank" rel="noopener">Unsplash</a></figcaption></figure>`).join('')}</div></div>` : '';
   $('tocht').innerHTML = `<div class="th">${img(t.foto, false, true)}<div class="w"><a href="#tochten">Alle tochten</a><h1>${esc(t.n)}</h1><p class="sub">${esc(t.land)} • ${esc(t.dagen)} • ${esc(t.niveau)}</p><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Geschat hoogteprofiel van ${esc(t.n)}"></svg></div>${cred(t.foto)}</div>
-  <div class="w"><div class="facts"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span>dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span>km tussen de hutten</span></div><div><b>${nf(r10(t.up))}</b><span>meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span>m hoogste punt</span></div><div><b>${t.huts.length}</b><span>hutten: ${lv.map(([k, n]) => `${n} ${Z[k]}`).join(', ')}</span></div></div>
+  <div class="w"><div class="facts"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span>dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span>${t.dt ? 'km in totaal' : 'km tussen de hutten'}</span></div><div><b>${nf(r10(t.up))}</b><span>meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span>m hoogste punt</span></div><div><b>${t.dt ? t.dt.length - 1 : t.huts.length}</b><span>${t.dt ? `nachten in één hut: ${Z[by[t.s[0]].z]}` : `hutten: ${lv.map(([k, n]) => `${n} ${Z[k]}`).join(', ')}`}</span></div></div>
   ${gal}<div class="tl"><div><p class="lead2">${esc(t.kort)}</p>${(vh.intro || []).map(x => `<p>${esc(x)}</p>`).join('')}<h2 style="margin-top:36px">Dag voor dag</h2>${days}
   ${vh.praktisch ? `<h2 style="margin-top:44px">Praktisch</h2><dl class="prak">${vh.praktisch.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
   <p class="note" style="margin-top:24px">Nog niet door ons zelf gelopen. De informatie per hut en per etappe komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p>

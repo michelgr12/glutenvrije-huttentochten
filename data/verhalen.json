@@ -16,7 +16,11 @@
 "fond-prar": "Je daalt af naar Val d'Isère en klimt aan de andere kant naar Prariond, door de kloof van de Malpasset. De hut ligt op 2.324 meter in het dal waar de Isère ontspringt. Het is een rustige plek, ver van de liften.",
 "sola-tuck": "Van de Solander daal je af naar de omgeving van Madonna di Campiglio, tot ongeveer 1.500 meter. Daarna klim je de Brentagroep in naar Tuckett e Sella, twee hutten naast elkaar op 2.271 meter, midden tussen de rotswanden. Bij de Tuckett beginnen vier klettersteigen, dus je ziet er veel klimmers.",
 "tuck-agos": "De zwaarste etappe. Je loopt door het hart van de Brenta, langs de Bocca di Brenta (2.552 m) bij de hutten Pedrotti en Tosa, en daalt dan naar Val d'Ambiez. We hebben niet kunnen nagaan welk pad onze route hier precies neemt. In dit deel van de Brenta lopen veel paden over kabels en ladders, dus vraag in de Tuckett welk pad je zonder klettersteiguitrusting kunt lopen.",
-"cald-asta": "Over de Alta Via del Granito, een driedaagse route langs Malga Sorgazza, Caldenave en Cima d'Asta. Het hoge pad gaat over pad 360 naar de Forcella delle Buse Todesche, langs de meertjes van Val dell'Inferno. Daarna volg je pad 373 langs de Cengello en de Cima Lasteati, en pad 380 naar de Passo Socede (2.516 m). Het laatste kwartier loop je over grote granieten platen naar de hut. Bij de Forcella Magna en de Passo Socede zie je nog loopgraven en een militaire weg uit de Eerste Wereldoorlog. Onze GPX volgt een andere, lagere lijn via het dal. Wil je het hoge pad lopen, volg dan de paden 360, 373 en 380 op de kaart."
+"cald-asta": "Over de Alta Via del Granito, een driedaagse route langs Malga Sorgazza, Caldenave en Cima d'Asta. Het hoge pad gaat over pad 360 naar de Forcella delle Buse Todesche, langs de meertjes van Val dell'Inferno. Daarna volg je pad 373 langs de Cengello en de Cima Lasteati, en pad 380 naar de Passo Socede (2.516 m). Het laatste kwartier loop je over grote granieten platen naar de hut. Bij de Forcella Magna en de Passo Socede zie je nog loopgraven en een militaire weg uit de Eerste Wereldoorlog. Onze GPX volgt een andere, lagere lijn via het dal. Wil je het hoge pad lopen, volg dan de paden 360, 373 en 380 op de kaart.",
+"dt-trev-aankomst": "Je begint bij de parkeerplaats van Cant del Gal (1.184 m) achter in de Val Canali. Pad 707 volgt eerst de weg naar de weiden van Malga Canali, gaat dan langs de beek en klimt met haarspeldbochten door het naaldbos naar de hut. Een makkelijk bergpad, ongeveer 500 meter stijgen. Je bent op tijd binnen om je dieet rustig met de keuken door te nemen.",
+"dt-trev-canali": "De zwaarste dag. Achter de hut klimt pad 707 het hoge dal in naar de Passo Canali, op bijna 2.470 meter. Hoe hoger, hoe steiler en steniger: het laatste stuk gaat over puin en is als EE aangemerkt, dus je moet trittvast zijn. Op de pas kijk je over het kale hoogplateau van de Pale. Je daalt langs dezelfde weg terug en bent ruim op tijd in de hut voor het avondeten.",
+"dt-trev-oltro": "Een rustigere dag. Pad 718, een stuk van de Alta Via 2, loopt naar het zuiden over de weiden van Campigol d'Oltro en klimt daarna naar de Forcella d'Oltro, rond 2.100 meter. Vanaf de pas kijk je naar de kant van Belluno. Een goede keus als het weer onzeker is of als je benen na de Passo Canali iets korters willen. Terug langs dezelfde weg.",
+"dt-trev-vertrek": "Je loopt niet langs de heenweg terug. Volg pad 718 een klein stuk naar het zuiden tot de weiden van Campigol d'Oltro en neem daar 718B, de Troi dei Todeschi. Dat pad zakt steil door het bos naar de bodem van het dal. Langs Malga Canali loop je terug naar Cant del Gal. Bijna alleen bergaf: reken op je knieën, niet op je longen."
 },
 "tochten": {
 "rosengarten": {
@@ -383,6 +387,57 @@
 [
 "TMB-etappe naar La Flégère en Lac Blanc",
 "https://www.moonhoneytravel.com/tour-du-mont-blanc-stage-10/"
+]
+]
+},
+"treviso": {
+"intro": [
+"Dit is een standplaats: je slaapt drie nachten in dezelfde hut en loopt elke dag met een lichte rugzak. Voor wie glutenvrij eet heeft dat een groot voordeel. Je legt je dieet één keer uit, de keuken weet na de eerste avond wat je nodig hebt, en je hoeft niet elke dag opnieuw te hopen dat het goed gaat.",
+"Rifugio Treviso ligt op 1.631 meter in de Val Canali, aan de zuidkant van de Pale di San Martino. Dit dal is stiller dan de kant van San Martino di Castrozza. De hut heeft ongeveer 40 bedden en is open van begin juni tot half oktober. Hij staat op de lijst van de Italiaanse coeliakievereniging AIC uit 2023.",
+"Dit is een voorbeeld met twee dagtochten, een aankomst en een andere weg terug. Wie langer blijft, heeft meer keus: de Via Ferrata del Canalone (met klettersteigset) of de lange tocht naar Rifugio Pradidali."
+],
+"praktisch": [
+[
+"Beste periode",
+"Begin juni tot half oktober, als de hut open is. De beheerder vraagt om vooraf te bellen of hij open is."
+],
+[
+"Bereikbaarheid",
+"Met de auto via Fiera di Primiero de Val Canali in, tot de parkeerplaats bij Cant del Gal."
+],
+[
+"Reserveren",
+"Rechtstreeks bij de hut. Meld je dieet bij het reserveren en stuur de meldbrief mee."
+],
+[
+"Moeilijkheid",
+"Aankomst, Forcella d'Oltro en de afdaling zijn gewone bergpaden (E). De Passo Canali is EE: steil puin, trittvast zijn is nodig."
+],
+[
+"Onze route",
+"De GPX is berekend met BRouter over paden uit OpenStreetMap. Voor de afdaling kiest hij een andere lijn dan de heenweg, die volgens ons de 718B is. Controleer dat op de kaart voor je vertrekt."
+]
+],
+"fotos": [
+"castrozzalago",
+"castrozza"
+],
+"bronnen": [
+[
+"Rifugio Treviso (Visit Trentino)",
+"https://www.visittrentino.info/en/pale-di-san-martino/rifugio/treviso_dr330209"
+],
+[
+"Wandeling naar Rifugio Treviso (Il Dolomiti)",
+"https://www.ildolomiti.it/altra-montagna/itinerari/un-rifugio-che-e-entrato-nella-memoria-di-generazioni-di-escursionisti-e-alpinisti-tra-le-pale-di-san-martino"
+],
+[
+"Rifugio Treviso (Bergwelten)",
+"https://www.bergwelten.com/h/rifugio-treviso"
+],
+[
+"AIC-hutten in Trentino (Girovagando in Trentino)",
+"https://girovagandointrentino.it/i-10-rifugi-del-trentino-gluten-free-in-alta-quota-senza-glutine/"
 ]
 ]
 }
