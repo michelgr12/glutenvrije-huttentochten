@@ -25,3 +25,7 @@ De foto's in `img/` komen van Unsplash (Unsplash-licentie). Per foto staan de fo
 ## GPX en hoogteprofielen
 
 `python3 tools/gpx.py` haalt per verbinding uit `data/routes.json` een route op bij BRouter (profiel hiking-mountain) en maakt `gpx/<tocht>.gpx`, `gpx/etappes/<van>-<naar>.gpx` en `data/profielen.json`. De ruwe BRouter-antwoorden staan in `tools/brouter/`, zodat een tweede run niets opnieuw ophaalt. Een routeplanner kiest niet altijd het gangbare pad: controleer nieuwe etappes op een wandelkaart.
+
+## Beschrijvingen
+
+`data/verhalen.json` bevat per tocht een inleiding, praktische informatie, extra foto's en bronnen, en per etappe (`van-naar`, in looprichting) een beschrijving. Alles is uit online bronnen samengesteld en nog niet zelf gelopen.

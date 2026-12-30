@@ -47,7 +47,7 @@ Many thanks and kind regards,
 (name)`
 };
 
-Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/base.json', 'data/fotos.json', 'data/profielen.json'].map(load)).then(([H, R, T, B, F, PR]) => {
+Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/base.json', 'data/fotos.json', 'data/profielen.json', 'data/verhalen.json'].map(load)).then(([H, R, T, B, F, PR, V]) => {
  const by = Object.fromEntries(H.map(h => [h.id, h]));
  // graaf van looptijden, beide richtingen
  const E = {};
@@ -215,13 +215,19 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   let dag = 1;
   const days = t.items.map((it, i) => { const h = by[it.id];
    const hut = `<div class="day"><div class="no">nacht<b>${i + 1}</b></div><div class="hut" style="--c:var(--${h.z})"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3><span class="alt">${h.h ? nf(h.h) + ' m • ' : ''}${esc(h.w)}</span><br><span class="badge" style="--c:var(--${h.z});margin-top:8px">${dot(h.z)}${Z[h.z]}</span><p>${esc(h.t)}</p></div></div>`;
-   const w = it.after ? `<div class="walk${it.after.gap ? ' gap' : ''}"><span class="rail"></span><div class="sg">${legTxt(it.after, ++dag)}</div></div>` : '';
+   const vt = it.after && !it.after.gap ? V.etappes[`${it.after.from}-${it.after.to}`] : '';
+   const w = it.after ? `<div class="walk${it.after.gap ? ' gap' : ''}"><span class="rail"></span><div><div class="sg">${legTxt(it.after, ++dag)}</div>${vt ? `<p class="ver">${esc(vt)}</p>` : ''}</div></div>` : '';
    return hut + w; }).join('');
   const parts = t.deel ? T.filter(x => x.deel === t.deel && x.id !== t.id) : [];
   const lv = Object.keys(Z).map(k => [k, t.huts.filter(i => by[i].z === k).length]).filter(x => x[1]);
+  const vh = V.tochten[t.id] || {}, gf = (vh.fotos || []).filter(k => k !== t.foto && F[k]);
+  const gal = gf.length ? `<div class="w"><div class="gal">${gf.map(k => `<figure><a href="img/${k}.jpg" target="_blank" rel="noopener">${img(k, true)}</a><figcaption>${esc(F[k].o)}. Foto: <a href="https://unsplash.com/@${F[k].a}${UTM}" target="_blank" rel="noopener">${esc(F[k].n)}</a> / <a href="https://unsplash.com/photos/${F[k].p}${UTM}" target="_blank" rel="noopener">Unsplash</a></figcaption></figure>`).join('')}</div></div>` : '';
   $('tocht').innerHTML = `<div class="th">${img(t.foto, false, true)}<div class="w"><a href="#tochten">Alle tochten</a><h1>${esc(t.n)}</h1><p class="sub">${esc(t.land)} • ${esc(t.dagen)} • ${esc(t.niveau)}</p><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Geschat hoogteprofiel van ${esc(t.n)}"></svg></div>${cred(t.foto)}</div>
   <div class="w"><div class="facts"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span>dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span>km tussen de hutten</span></div><div><b>${nf(r10(t.up))}</b><span>meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span>m hoogste punt</span></div><div><b>${t.huts.length}</b><span>hutten: ${lv.map(([k, n]) => `${n} ${Z[k]}`).join(', ')}</span></div></div>
-  <div class="tl"><div><p style="font-size:19px">${esc(t.kort)}</p><h2 style="margin-top:28px">Dag voor dag</h2>${days}<p class="note" style="margin-top:20px">Nog niet door ons zelf gelopen. De informatie per hut komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p></div>
+  ${gal}<div class="tl"><div><p class="lead2">${esc(t.kort)}</p>${(vh.intro || []).map(x => `<p>${esc(x)}</p>`).join('')}<h2 style="margin-top:36px">Dag voor dag</h2>${days}
+  ${vh.praktisch ? `<h2 style="margin-top:44px">Praktisch</h2><dl class="prak">${vh.praktisch.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+  <p class="note" style="margin-top:24px">Nog niet door ons zelf gelopen. De informatie per hut en per etappe komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p>
+  ${vh.bronnen ? `<h3 style="margin-top:20px">Bronnen</h3><ul class="fl">${vh.bronnen.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}</div>
   <aside class="side"><div class="box">${sketch(t)}</div><div class="box"><h3>Let op</h3><ul class="check">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="cta" style="margin:0"><a class="btn pri" href="#voorbereiding">Meldbrief voor de hutten</a><a class="btn" href="gpx/${t.id}.gpx" download>GPX van de hele tocht</a><a class="btn" href="${esc(komoot(t.huts, 11))}" target="_blank" rel="noopener">Hele route in Komoot</a></div>
   ${parts.length ? `<div><h3>Meer rond de Mont Blanc</h3><div class="more">${parts.map(p => `<a href="#tocht-${p.id}"><span>${esc(p.n)}</span><span>${esc(p.dagen)}</span></a>`).join('')}</div></div>` : ''}</aside></div></div>`;
