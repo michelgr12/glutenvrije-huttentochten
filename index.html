@@ -4,140 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glutenvrije huttentochten</title>
-<meta name="claude:search" content="Nederlandstalige gids voor huttentochten in de Alpen voor wandelaars die glutenvrij moeten eten. Met een kaart van berghutten per zekerheidsniveau, uitgewerkte meerdaagse tochten, een pagina per hut, meldbrieven in vier talen en een formulier om ervaringen te delen. Ziet eruit als een frisse wandelgids met rood-witte routemarkering.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<meta name="claude:search" content="Nederlandstalige gids voor huttentochten in de Alpen voor wandelaars die glutenvrij moeten eten. Met uitgewerkte meerdaagse tochten met hoogteprofiel en dag-voor-dag etappes, een kaart van berghutten per zekerheidsniveau, meldbrieven in vier talen en een formulier om ervaringen te delen. Ziet eruit als een wandelgids met een diepblauw berglandschap en wegwijzers met rood-witte markering.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;0,900;1,400&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111a21);--ink:light-dark(#1b2a33,#eef2f4);--mut:light-dark(#4f6069,#a7b6bd);--sky:light-dark(#dcecf6,#17303e);--snow:light-dark(#f3f7fa,#162430);--line:light-dark(#d5dee3,#2b3e49);--red:light-dark(#c8102e,#ff6b78);--land:light-dark(#f2f0e6,#1a2a31);--ice:light-dark(#ffffff,#3f5a66);--sea:light-dark(#bfe0ee,#0c3142);--brd:light-dark(#a8551b,#d58a53);--A:light-dark(#0a7a46,#4fd592);--B:light-dark(#1763b0,#74b6ff);--C:light-dark(#a35a00,#f0a848);--E:light-dark(#6b4bb0,#bda2ff);--X:light-dark(#6d6d6d,#9a9a9a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1820);--ink:light-dark(#15232d,#eef3f6);--mut:light-dark(#526570,#a5b6bf);--night:light-dark(#163a52,#0a2232);--night2:light-dark(#21506d,#123349);--onn:#f2f7fa;--snow:light-dark(#f2f6f8,#15232d);--line:light-dark(#d6dfe4,#2a3c47);--red:#c8102e;--redt:light-dark(#c8102e,#ff7383);--sign:light-dark(#ffffff,#1b2b35);--warn:light-dark(#fdecee,#3a1d23);--land:light-dark(#f1efe6,#18272e);--ice:light-dark(#ffffff,#3c5763);--sea:light-dark(#bcdced,#0c3142);--brd:light-dark(#a8551b,#d58a53);--A:light-dark(#0a7a46,#4fd592);--B:light-dark(#1763b0,#74b6ff);--C:light-dark(#a35a00,#f0a848);--E:light-dark(#6b4bb0,#bda2ff);--X:light-dark(#6d6d6d,#9a9a9a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
-h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800}
-h2{font-size:clamp(26px,4vw,34px);line-height:1.1;margin:0 0 12px;font-weight:800}
-h3{font-size:20px;line-height:1.2;margin:24px 0 6px}
-p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
-.w{max-width:1240px;margin:auto;padding:0 18px}
+h1{font-size:clamp(36px,6.4vw,64px);line-height:1.02;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.08;margin:0 0 12px;font-weight:900}
+h3{font-size:20px;line-height:1.2;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.w{max-width:1240px;margin:auto;padding:0 18px}.pad{padding-block:56px}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--mut);border-radius:6px;min-height:44px;padding:8px 12px}
-button{cursor:pointer;font-weight:600}.pri{background:var(--red);border-color:var(--red);color:#fff}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* kop en navigatie */
-.top{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:1000}
-.top .w{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-block:10px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px;min-height:44px}
-.blaze{display:inline-grid;grid-template-rows:1fr 1fr 1fr;width:14px;height:24px;border-radius:2px;overflow:hidden;flex:none}.blaze i:nth-child(odd){background:var(--red)}.blaze i:nth-child(2){background:#fff;border-inline:1px solid var(--line)}
-nav{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto}nav a{text-decoration:none;padding:10px 12px;border-radius:6px;min-height:44px;display:flex;align-items:center}nav a[aria-current=page]{background:var(--sky);font-weight:700}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:6px;font-weight:800;text-decoration:none;border:2px solid currentColor}.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.note{font-size:15px;color:var(--mut)}
+/* kop */
+.top{background:var(--night);color:var(--onn);position:relative;z-index:1000}
+.top .w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;text-decoration:none;font-size:19px;min-height:44px}
+.blaze{display:inline-grid;grid-template-rows:1fr 1fr 1fr;width:13px;height:24px;border-radius:2px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.5)}.blaze i:nth-child(odd){background:var(--red)}.blaze i:nth-child(2){background:#fff}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-inline-start:auto}nav a{text-decoration:none;padding:10px 12px;border-radius:6px;min-height:44px;display:flex;align-items:center;font-weight:600}nav a[aria-current=page]{background:rgba(255,255,255,.14);box-shadow:inset 0 -3px 0 var(--red)}
 @media(min-width:900px){.top{position:sticky;top:0}}
-/* views */
 section.v{display:none}section.v.on{display:block}
-.band{background:var(--sky)}.band2{background:var(--snow)}
-.pad{padding-block:48px}
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;padding-block:40px}
-.hero p.lead{font-size:19px}.hero svg{width:100%;height:auto;display:block}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{order:-1}}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.cta a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;font-weight:700;text-decoration:none;border:1px solid var(--ink)}.cta a.pri{color:#fff}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}.figs b{display:block;font-size:44px;line-height:1;font-weight:800}.figs span{color:var(--mut)}
-/* niveaus */
-.lv{display:grid;gap:8px}.lv div{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:12px}.lv .bar{height:14px;border-radius:7px;background:var(--c)}.lv small{color:var(--mut)}
-@media(max-width:600px){.lv div{grid-template-columns:minmax(0,1fr) auto}.lv .bar{grid-column:1/3;grid-row:2}}
+/* home */
+.hero{background:var(--night);color:var(--onn);position:relative;overflow:hidden}
+.hero svg.pano{display:block;width:100%;height:auto;min-height:300px;object-fit:cover}
+.hero .txt{position:absolute;inset:0;display:flex;align-items:flex-start;padding-top:clamp(28px,6vw,80px)}
+.hero .txt .w{width:100%}.hero h1{max-width:13ch;color:#fff}.hero p.lead{font-size:clamp(17px,2vw,20px);max-width:44ch;color:#dbe8ef}
+@media(max-width:700px){.hero .txt{position:static;padding:28px 0 8px}.hero svg.pano{min-height:0}}
+.signs{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 28px;align-items:start}
+.pole{width:14px;margin-inline:auto;background:light-dark(#8b7a66,#6d5f50);border-radius:3px;height:100%;min-height:260px}
+.arms{display:grid;gap:14px}
+.arm{display:grid;grid-template-columns:minmax(0,1fr) auto 34px 26px;align-items:center;gap:16px;background:var(--night);color:var(--onn);border-radius:4px 0 0 4px;padding:14px 0 14px 20px;text-decoration:none;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%);max-width:680px;transition:transform .15s}
+.arm:hover{transform:translateX(6px)}.arm b{font-size:22px;font-weight:900}.arm span{color:#cfe0ea;font-size:15px}.arm .t{font-weight:900;font-size:20px;white-space:nowrap}
+.arm .tip{align-self:stretch;margin-block:-14px;background:linear-gradient(var(--red) 0 33%,#fff 33% 67%,var(--red) 67%)}
+@media(max-width:600px){.signs{grid-template-columns:minmax(0,1fr)}.pole{display:none}.arm .t{font-size:16px}}
+.lv{display:grid;gap:14px;margin-top:20px}.lv>div{display:grid;grid-template-columns:230px minmax(0,1fr) 90px;gap:4px 16px;align-items:center}
+.lv .bar{height:16px;border-radius:8px;background:var(--c)}.lv small{grid-column:1/4;color:var(--mut);font-size:15px;margin-top:-4px}.lv .n{text-align:end;font-weight:800}
+@media(max-width:600px){.lv>div{grid-template-columns:minmax(0,1fr) 60px}.lv .bar{grid-column:1/3;grid-row:2}.lv small{grid-column:1/3}}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);display:inline-block}
-.tag{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--mut)}
-/* kaarten tochten */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
-.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
-.card:hover{border-color:var(--ink)}.card h3{margin:0}.card .meta{color:var(--mut);font-size:15px}.card svg{width:100%;height:120px;background:var(--snow);border-radius:6px}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:700;padding:3px 10px 3px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink)}
+/* tochtkaarten */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;text-decoration:none;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--line);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px light-dark(rgba(20,40,60,.14),rgba(0,0,0,.5))}
+.card .pic{background:var(--night);color:var(--onn);padding:14px 14px 0;position:relative}.card .pic svg{display:block;width:100%;height:110px}
+.card .pic .d{position:absolute;top:12px;inset-inline-start:14px;font-weight:900;font-size:14px;background:var(--red);color:#fff;padding:2px 8px;border-radius:4px}
+.card .bd{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.card h3{margin:0;font-size:22px}.card .meta{color:var(--mut);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;font-weight:700;margin-top:auto;padding-top:6px}
+/* tochtpagina */
+.th{background:var(--night);color:var(--onn)}.th .w{padding-top:28px}.th a{color:#cfe0ea}
+.th h1{color:#fff;max-width:20ch;margin-top:10px}.th .sub{color:#cfe0ea;font-size:18px}
+.prof{display:block;width:100%;height:auto;margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;padding-block:26px;border-bottom:1px solid var(--line)}
+.facts b{display:block;font-size:36px;font-weight:900;line-height:1}.facts span{color:var(--mut);font-size:15px}
+.tl{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:44px;padding-block:36px 56px}
+@media(max-width:860px){.tl{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:22px;align-content:start}@media(min-width:861px){.side{position:sticky;top:90px}}
+.side .box{background:var(--snow);border-radius:12px;padding:18px}.side svg{width:100%;height:auto;display:block}
+.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 16px}
+.day .no{font-weight:900;font-size:13px;color:var(--mut);text-align:center;padding-top:4px}.day .no b{display:block;font-size:30px;color:var(--ink);line-height:1}
+.hut{background:var(--bg);border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:10px;padding:16px 18px}
+.hut h3{font-size:22px;margin:0 0 4px}.hut h3 a{text-decoration:none}.hut h3 a:hover{text-decoration:underline}.hut .alt{color:var(--mut);font-weight:600;font-size:15px}.hut p{margin:10px 0 0}
+.walk{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 16px;margin:0}
+.walk .rail{justify-self:center;width:4px;background:repeating-linear-gradient(var(--redt) 0 12px,transparent 12px 20px)}
+.walk .sg{margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--snow);border-radius:4px;padding:10px 56px 10px 14px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%);position:relative;max-width:560px;font-size:15px}
+.walk .sg::after{content:"";position:absolute;inset-block:0;inset-inline-end:22px;width:22px;background:linear-gradient(var(--red) 0 33%,#fff 33% 67%,var(--red) 67%)}
+.walk .sg .t{font-weight:900;font-size:19px}.walk .sg a{font-weight:700}
+.walk.gap .sg{background:var(--warn);clip-path:none;border-radius:8px;padding-inline-end:14px;max-width:none}.walk.gap .sg::after{display:none}
+.walk.gap .rail{background:repeating-linear-gradient(var(--mut) 0 4px,transparent 4px 10px)}
+ul.check{padding-inline-start:20px;margin:0}ul.check li{margin-bottom:8px}
+.more{display:grid;gap:10px}.more a{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:8px;background:var(--snow);text-decoration:none;font-weight:700}
 /* kaart */
 .app{display:grid;grid-template-columns:minmax(0,1fr) 380px;border-block:1px solid var(--line)}#map{height:min(76vh,720px);background:var(--sea)}#pan{padding:18px;overflow:auto;height:min(76vh,720px)}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}#map{height:56vh;min-height:330px}#pan{height:auto}}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;padding-block:14px}.ctl select{flex:1 1 240px}.f{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:4px 10px}.f[aria-pressed=false]{opacity:.45;text-decoration:line-through}
-.leaflet-container{font:inherit}.m{display:grid;place-items:center}.m i{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}.m.sel i{width:24px;height:24px;box-shadow:0 0 0 4px var(--red)}.m.nb i{width:20px;height:20px;box-shadow:0 0 0 2px var(--red)}.m.dim i{opacity:.4}
+.leaflet-container{font:inherit}.m{display:grid;place-items:center}.m i{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}.m.sel i{width:24px;height:24px;box-shadow:0 0 0 4px var(--redt)}.m.nb i{width:20px;height:20px;box-shadow:0 0 0 2px var(--redt)}.m.dim i{opacity:.4}
 .leaflet-tooltip.st,.leaflet-tooltip.hn{background:none;border:0;box-shadow:none;padding:0;color:var(--mut);font-size:13px}.leaflet-tooltip.st::before,.leaflet-tooltip.hn::before{display:none}.leaflet-tooltip.hn{color:var(--ink);font-weight:700;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land)}
 .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;background:var(--bg);color:var(--ink)}.leaflet-control-attribution{background:var(--bg)!important;color:var(--mut)}
-/* lijsten */
 .nb{list-style:none;padding:0;margin:8px 0 14px}.nb a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}.nb small{grid-column:2/4;color:var(--mut);font-size:14px;line-height:1.35}
-table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top;text-align:start}th{font-size:15px;color:var(--mut);font-weight:600}
-/* tocht */
-.steps{list-style:none;padding:0;margin:18px 0;display:grid;gap:0}
-.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 14px}
-.steps .rail{display:flex;flex-direction:column;align-items:center}.steps .rail .dot{width:20px;height:20px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink);margin-top:4px}.steps .rail::after{content:"";flex:1;width:4px;background:repeating-linear-gradient(var(--red) 0 12px,transparent 12px 20px)}
-.steps li:last-child .rail::after{display:none}.steps .body{padding-bottom:18px}.steps .leg{display:block;color:var(--mut);font-size:15px;margin-top:6px;padding:8px 12px;background:var(--snow);border-radius:6px}.steps .gap .leg{background:light-dark(#fdeced,#3a1d22);color:var(--ink)}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-.sketch svg{width:100%;height:auto;background:var(--snow);border-radius:10px}
+table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+.pt{background:var(--snow)}.pt .w{padding-block:36px 30px}
+/* hut */
+.hh{background:var(--night);color:var(--onn);border-bottom:8px solid var(--c)}.hh .w{padding-block:28px 34px}.hh a{color:#cfe0ea}.hh h1{color:#fff;margin-top:10px}.hh .badge{background:#fff;color:#15232d}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.quote{font-size:22px;line-height:1.4;font-weight:600;margin:0 0 14px}
 /* brieven */
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.letter{white-space:pre-wrap;background:var(--snow);border:1px solid var(--line);border-radius:8px;padding:18px;font-size:16px;max-width:72ch}
-ul.check{padding-inline-start:20px}ul.check li{margin-bottom:6px}
-form{display:grid;gap:14px;max-width:640px}label{display:grid;gap:4px;font-weight:600}label small{font-weight:400;color:var(--mut)}textarea{min-height:120px}
-.note{font-size:15px;color:var(--mut)}
-footer{background:var(--ink);color:var(--bg);padding-block:32px;margin-top:0}footer a{color:inherit}footer p{max-width:80ch}
+.letter{white-space:pre-wrap;background:var(--sign);border:1px solid var(--line);border-radius:4px;padding:22px;font-size:16px;max-width:72ch;box-shadow:6px 6px 0 var(--snow)}
+form{display:grid;gap:14px;max-width:640px}label{display:grid;gap:4px;font-weight:700}label small{font-weight:400;color:var(--mut)}textarea{min-height:120px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+footer{background:var(--night);color:var(--onn);padding-block:36px}footer a{color:inherit}footer p{max-width:80ch}
 </style>
 </head>
 <body>
 <header class="top"><div class="w">
 <a class="logo" href="#start"><span class="blaze" aria-hidden="true"><i></i><i></i><i></i></span>Glutenvrije huttentochten</a>
-<nav aria-label="Hoofdmenu"><a href="#start">Start</a><a href="#tochten">Tochten</a><a href="#kaart">Kaart</a><a href="#voorbereiding">Voorbereiding</a><a href="#ervaringen">Ervaring delen</a><a href="#over">Over</a></nav>
+<nav aria-label="Hoofdmenu"><a href="#tochten">Tochten</a><a href="#kaart">Kaart</a><a href="#voorbereiding">Voorbereiding</a><a href="#ervaringen">Ervaring delen</a><a href="#over">Over</a></nav>
 </div></header>
 
 <main>
 <section class="v" id="v-start">
-<div class="band"><div class="w hero">
-<div>
-<h1>Van hut naar hut, zonder gluten</h1>
-<p class="lead">Een Nederlandstalige gids voor huttentochten in de Alpen als je glutenvrij moet eten. Per hut zie je wat er online over bekend is, hoe zeker dat is en waar je zelf op moet letten.</p>
-<div class="cta"><a class="pri" href="#tochten">Bekijk de tochten</a><a href="#kaart">Naar de kaart</a></div>
-</div>
-<svg viewBox="0 0 640 380" role="img" aria-label="Berglandschap met een hut en een rood-witte routemarkering">
-<rect width="640" height="380" style="fill:light-dark(#cfe5f2,#132a37)"/>
-<circle cx="520" cy="80" r="34" style="fill:light-dark(#fff6d6,#e7e2c8)"/>
-<path d="M0 250 L90 150 L150 200 L240 80 L330 190 L400 120 L480 210 L560 140 L640 210 V380 H0Z" style="fill:light-dark(#9fb8c6,#2a4656)"/>
-<path d="M240 80 L272 118 L256 112 L246 126 L232 110 L214 116Z M400 120 L424 146 L410 142 L398 152 L388 140Z M560 140 L582 162 L570 160 L560 168 L548 158Z" style="fill:light-dark(#ffffff,#dfe9ee)"/>
-<path d="M0 300 L120 220 L210 270 L320 200 L420 260 L520 215 L640 270 V380 H0Z" style="fill:light-dark(#6f8f80,#24413a)"/>
-<path d="M0 340 C120 300 220 330 320 310 S520 300 640 330 V380 H0Z" style="fill:light-dark(#4d7262,#1b332d)"/>
-<path d="M60 380 C120 350 160 345 210 330 S300 300 330 288" fill="none" style="stroke:light-dark(#f2ead2,#c9bfa3)" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
-<g transform="translate(318 250)"><path d="M0 30 L0 8 L20 -8 L40 8 L40 30Z" style="fill:light-dark(#8a5a3c,#6e4a35)"/><path d="M-6 10 L20 -12 L46 10" fill="none" stroke="#c8102e" stroke-width="6" stroke-linejoin="round"/><rect x="15" y="16" width="10" height="14" style="fill:light-dark(#f5d77a,#e8c35e)"/><rect x="5" y="12" width="7" height="7" style="fill:light-dark(#f5d77a,#e8c35e)"/></g>
-<g transform="translate(150 300)"><rect x="-4" y="0" width="8" height="40" style="fill:light-dark(#7a6a58,#5a4d40)"/><rect x="-16" y="-24" width="32" height="30" rx="2" fill="#fff" style="stroke:light-dark(#7a6a58,#5a4d40)"/><rect x="-16" y="-24" width="32" height="10" fill="#c8102e"/><rect x="-16" y="-4" width="32" height="10" fill="#c8102e"/></g>
+<div class="hero">
+<svg class="pano" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Berglandschap bij avondlicht met een hut en een rood-wit gemarkeerd pad">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#163a52"/><stop offset=".55" stop-color="#2f6383"/><stop offset="1" stop-color="#e9b99a"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#102c40" stop-opacity=".9"/><stop offset=".45" stop-color="#102c40" stop-opacity=".55"/><stop offset=".7" stop-color="#102c40" stop-opacity="0"/></linearGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
+<rect width="1440" height="640" fill="url(#sky)"/>
+<circle cx="1180" cy="330" r="46" fill="#ffe2b8" opacity=".9"/>
+<path d="M0 420 L120 360 L210 390 L330 300 L420 350 L520 280 L600 330 L720 250 L800 300 L900 230 L1010 310 L1100 270 L1210 330 L1320 290 L1440 340 V640 H0Z" fill="#7fa3bb" opacity=".75"/>
+<path d="M0 470 L90 430 L170 450 L300 340 L380 400 L470 370 L560 410 L700 290 L760 330 L820 300 L940 400 L1040 360 L1150 410 L1260 350 L1440 420 V640 H0Z" fill="#4f7894"/>
+<path d="M700 290 L730 316 L716 312 L706 326 L692 312 L676 318Z M300 340 L326 366 L312 362 L302 372 L290 362Z M1260 350 L1286 372 L1272 370 L1262 380 L1250 370Z M820 300 L838 318 L828 316 L818 324Z" fill="#f4f8fb"/>
+<rect y="380" width="1440" height="140" fill="url(#mist)"/>
+<rect width="1440" height="640" fill="url(#shade)"/>
+<path d="M0 540 C160 480 300 500 440 470 S720 430 860 470 S1180 520 1440 470 V640 H0Z" fill="#2f5b4c"/>
+<path d="M0 600 C220 560 420 590 640 560 S1080 560 1440 590 V640 H0Z" fill="#1f4236"/>
+<path d="M210 640 C300 600 360 600 420 580 S560 540 610 520 S700 490 760 470" fill="none" stroke="#f0e6cc" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+<g transform="translate(760 430)"><path d="M0 40 L0 12 L26 -8 L52 12 L52 40Z" fill="#7d5236"/><path d="M-8 14 L26 -14 L60 14" fill="none" stroke="#c8102e" stroke-width="8" stroke-linejoin="round"/><rect x="20" y="22" width="12" height="18" fill="#ffd77a"/><rect x="6" y="16" width="9" height="9" fill="#ffd77a"/><rect x="38" y="16" width="9" height="9" fill="#ffd77a"/></g>
+<g transform="translate(400 560)"><rect x="-4" y="0" width="8" height="60" fill="#6b5b4a"/><rect x="-18" y="-30" width="36" height="36" rx="2" fill="#fff"/><rect x="-18" y="-30" width="36" height="12" fill="#c8102e"/><rect x="-18" y="-6" width="36" height="12" fill="#c8102e"/></g>
+<g fill="#183a30"><path d="M1060 560 l18 -60 l18 60z"/><path d="M1090 566 l22 -78 l22 78z"/><path d="M1130 560 l16 -52 l16 52z"/><path d="M90 590 l18 -60 l18 60z"/><path d="M120 596 l20 -70 l20 70z"/></g>
 </svg>
-</div></div>
-<div class="w pad"><div class="figs" id="figs"></div></div>
-<div class="band2"><div class="w pad">
+<div class="txt"><div class="w"><h1>Van hut naar hut, zonder gluten</h1><p class="lead">Huttentochten in de Alpen voor wie glutenvrij moet eten. Per hut wat er bekend is, hoe zeker dat is en waar je zelf op let.</p><div class="cta"><a class="btn pri" href="#tochten">Bekijk de tochten</a></div></div></div>
+</div>
+
+<div class="w pad"><div class="signs"><div class="pole" aria-hidden="true"></div><div class="arms" id="arms"></div></div></div>
+
+<div class="pt"><div class="w pad">
 <h2>Hoe zeker is het?</h2>
 <p>Elke hut krijgt een niveau op basis van wat er online te vinden is. Het is geen garantie: vraag altijd zelf naar kruisbesmetting.</p>
 <div class="lv" id="lv"></div>
 </div></div>
-<div class="w pad"><h2>Tochten om mee te beginnen</h2><p>Routes in gebieden waar je van glutenvrije hut naar glutenvrije hut kunt lopen.</p><div class="cards" id="cards-home"></div></div>
+
+<div class="w pad"><h2>Tochten om mee te beginnen</h2><p>Korte routes in gebieden waar je van glutenvrije hut naar glutenvrije hut loopt.</p><div class="cards" id="cards-home"></div><div class="cta"><a class="btn" href="#tochten">Alle tochten</a></div></div>
 </section>
 
-<section class="v" id="v-tochten"><div class="w pad">
-<h1>Tochten</h1>
-<p>Meerdaagse routes waarbij elke overnachting een hut uit onze lijst is, of waar we duidelijk zeggen dat dat niet zo is. De looptijden zijn schattingen zonder pauzes.</p>
-<div class="cards" id="cards"></div>
-</div></section>
+<section class="v" id="v-tochten">
+<div class="pt"><div class="w"><h1>Tochten</h1><p>Meerdaagse routes waarbij elke overnachting een hut uit onze lijst is, of waar we duidelijk zeggen dat dat niet zo is. Looptijden zijn schattingen zonder pauzes.</p></div></div>
+<div class="w pad"><div class="cards" id="cards"></div></div>
+</section>
 
-<section class="v" id="v-tocht"><div class="w pad" id="tocht"></div></section>
+<section class="v" id="v-tocht"><div id="tocht"></div></section>
 
 <section class="v" id="v-kaart">
-<div class="w"><h1 style="margin-top:28px">Kaart van glutenvrije hutten</h1><p>Kies een hut en zie welke hutten uit de lijst binnen 5 uur lopen liggen.</p>
+<div class="pt"><div class="w"><h1>Kaart van glutenvrije hutten</h1><p>Kies een hut en zie welke hutten uit de lijst binnen 5 uur lopen liggen.</p>
 <div class="ctl"><select id="zoek" aria-label="Kies een hut"><option value="">Kies een hut…</option></select><button id="alles" type="button">Hele Alpen</button></div>
-<div class="ctl" id="fil" style="padding-top:0"></div></div>
+<div class="ctl" id="fil" style="padding-top:0"></div></div></div>
 <div class="app"><div id="map" role="application" aria-label="Kaart van de Alpen met hutten"></div><div id="pan" aria-live="polite"><p>Kaart wordt geladen…</p></div></div>
 <div class="w pad"><h2>Alle hutten per gebied</h2><div id="lijst"></div></div>
 </section>
 
-<section class="v" id="v-hut"><div class="w pad" id="hut"></div></section>
+<section class="v" id="v-hut"><div id="hut"></div></section>
 
-<section class="v" id="v-voorbereiding"><div class="w pad">
-<h1>Voorbereiding</h1>
-<p>Meld je dieet bij het boeken, schriftelijk, en noem coeliakie bij naam. Een allergie of voorkeur wordt soms minder serieus genomen dan een ziekte. Hieronder staat een meldbrief die je kunt kopiëren.</p>
+<section class="v" id="v-voorbereiding">
+<div class="pt"><div class="w"><h1>Voorbereiding</h1><p>Meld je dieet bij het boeken, schriftelijk, en noem coeliakie bij naam. Een allergie of voorkeur wordt soms minder serieus genomen dan een ziekte.</p></div></div>
+<div class="w pad">
+<h2>Meldbrief voor de hut</h2>
 <div class="tabs" role="tablist" id="taal"></div>
 <div class="letter" id="brief" aria-live="polite"></div>
-<div class="cta"><button class="pri" type="button" id="kopie">Kopieer de brief</button><span class="note" id="kopie-ok" aria-live="polite"></span></div>
-<div class="two" style="margin-top:36px">
+<div class="cta"><button class="btn pri" type="button" id="kopie">Kopieer de brief</button><span class="note" id="kopie-ok" aria-live="polite"></span></div>
+<div class="two" style="margin-top:48px">
 <div><h2>Neem zelf mee</h2><ul class="check">
 <li>Glutenvrij brood of crackers voor het ontbijt. Ontbijt is in veel hutten de zwakste maaltijd.</li>
-<li>Repen en noten voor onderweg, voor dagen dat er geen lunchpakket is.</li>
+<li>Repen en noten voor onderweg, voor dagen zonder lunchpakket.</li>
 <li>Een uitgeprinte meldbrief in de taal van het land, om aan de keuken te geven.</li>
-<li>Voor de dag na een hut zonder bevestiging: genoeg voor een hele dag.</li>
+<li>Voor de dag na een hut zonder bevestiging: genoeg eten voor een hele dag.</li>
 </ul></div>
 <div><h2>Vraag na bij de hut</h2><ul class="check">
 <li>Kunnen jullie diner, ontbijt en lunchpakket glutenvrij maken?</li>
@@ -147,9 +183,9 @@ footer{background:var(--ink);color:var(--bg);padding-block:32px;margin-top:0}foo
 </ul></div></div>
 </div></section>
 
-<section class="v" id="v-ervaringen"><div class="w pad">
-<h1>Ervaring delen</h1>
-<p>Sliep je in een hut uit de lijst, of in een hut die er nog niet op staat? Jouw ervaring maakt de gids beter voor de volgende wandelaar.</p>
+<section class="v" id="v-ervaringen">
+<div class="pt"><div class="w"><h1>Ervaring delen</h1><p>Sliep je in een hut uit de lijst, of in een hut die er nog niet op staat? Jouw ervaring maakt de gids beter voor de volgende wandelaar.</p></div></div>
+<div class="w pad">
 <form id="erv">
 <label>Hut<select id="e-hut"></select></label>
 <label>Andere hut <small>Alleen invullen als hij niet in de lijst staat</small><input id="e-ander" autocomplete="off"></label>
@@ -157,18 +193,19 @@ footer{background:var(--ink);color:var(--bg);padding-block:32px;margin-top:0}foo
 <label>Hoe ging het?<select id="e-oordeel"><option>Goed, ik voelde me veilig</option><option>Wisselend</option><option>Niet goed</option></select></label>
 <label>Wat kreeg je bij diner, ontbijt en lunchpakket?<textarea id="e-tekst"></textarea></label>
 <label>Je naam <small>Optioneel</small><input id="e-naam" autocomplete="off"></label>
-<div class="cta"><button class="pri" type="submit">Maak mijn bericht klaar</button></div>
+<div class="cta"><button class="btn pri" type="submit">Maak mijn bericht klaar</button></div>
 </form>
 <div id="erv-uit" style="margin-top:24px"></div>
 </div></section>
 
-<section class="v" id="v-over"><div class="w pad two">
+<section class="v" id="v-over">
+<div class="pt"><div class="w"><h1>Over deze gids</h1></div></div>
+<div class="w pad two">
 <div>
-<h1>Over deze gids</h1>
 <p>Dit is een vrijwilligersproject, zonder advertenties en zonder commerciële belangen. We verzamelen wat hutten zelf en wandelaars online zeggen over glutenvrij eten, en zetten dat per route op een rij.</p>
-<h3>Hoe de looptijden zijn berekend</h3>
-<p>Afstand en stijging komen van routeplanner BRouter, over paden uit OpenStreetMap. De tijd volgt de Duitse norm voor wandelwegwijzers: 4 km, 300 m stijgen of 500 m dalen per uur. Pauzes zijn niet meegeteld. Lijnen op de kaart zijn recht en volgen niet het pad: open een route in Komoot voor het echte pad.</p>
-<h3>Wat we niet kunnen beloven</h3>
+<h3 style="margin-top:28px">Hoe de looptijden zijn berekend</h3>
+<p>Afstand en stijging komen van routeplanner BRouter, over paden uit OpenStreetMap. De tijd volgt de Duitse norm voor wandelwegwijzers: 4 km, 300 m stijgen of 500 m dalen per uur. Pauzes zijn niet meegeteld. Het hoogteprofiel bij een tocht is geschat uit de hoogte van de hutten en de meters stijgen. Open een route in Komoot voor het echte pad.</p>
+<h3 style="margin-top:28px">Wat we niet kunnen beloven</h3>
 <p>Een hut kan van uitbater wisselen of zijn menu aanpassen. De niveaus gaan over wat er online te vinden is, niet over een garantie. Controleer route, sneeuw, afsluitingen en je dieet altijd bij de hut zelf.</p>
 </div>
 <div><h2>Stand van de gegevens</h2><p id="stand"></p><p class="note">Kaartgegevens: Natural Earth, OpenStreetMap. Looptijden: BRouter.</p></div>

@@ -68,51 +68,104 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
 
  // tochten: etappes uitrekenen
  for (const t of T) {
-  t.legs = []; let prev = null;
+  t.items = [];
   for (const s of t.s) {
-   if (typeof s === 'object') { t.legs.push({gap: s.gap}); prev = null; continue; }
-   if (prev) { const e = leg(prev, s); t.legs.push(e ? {from: prev, to: s, ...e} : {gap: 'Looptijd onbekend.'}); }
-   prev = s;
+   const last = t.items[t.items.length - 1];
+   if (typeof s === 'object') { if (last) last.after = {gap: s.gap}; continue; }
+   if (last && !last.after) { const e = leg(last.id, s); last.after = e ? {from: last.id, ...e} : {gap: 'Looptijd naar de volgende hut onbekend.'}; }
+   t.items.push({id: s});
   }
-  t.huts = t.s.filter(s => typeof s === 'string');
-  t.km = t.legs.reduce((a, l) => a + (l.m || 0), 0); t.up = t.legs.reduce((a, l) => a + (l.up || 0), 0);
+  t.huts = t.items.map(i => i.id);
+  const legs = t.items.map(i => i.after).filter(l => l && !l.gap);
+  t.km = legs.reduce((a, l) => a + l.m, 0); t.up = legs.reduce((a, l) => a + l.up, 0); t.uur = legs.reduce((a, l) => a + l.t, 0);
+  t.top = Math.max(...t.items.map(i => Math.max(by[i.id].h || 0, i.after && !i.after.gap ? (by[i.id].h || 0) + i.after.up : 0)));
+  t.gaps = t.items.filter(i => i.after?.gap).length;
  }
- const sketch = (t, w = 320, hgt = 120) => {
+ const nf = n => Math.round(n).toLocaleString('nl-NL');
+
+ // hoogteprofiel: hutten op hun hoogte, ertussen een geschatte top (hoogte + meters stijgen)
+ const profPts = t => {
+  const segs = [[]]; let x = 0;
+  for (const it of t.items) {
+   const h = by[it.id], y = h.h || 0;
+   segs[segs.length - 1].push({x, y, hut: h});
+   const l = it.after;
+   if (!l) continue;
+   if (l.gap) { x += 6000; segs.push([]); continue; }
+   const nxt = by[l.to], top = y + l.up;
+   if (top > Math.max(y, nxt.h || 0) + 40) segs[segs.length - 1].push({x: x + l.m * .5, y: top});
+   x += l.m;
+  }
+  return {segs, len: x};
+ };
+ const drawProf = (svg, t, mode) => {
+  const W = svg.clientWidth || 600, big = mode === 'big', Hh = big ? (W < 600 ? 220 : 280) : 110;
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('height', Hh);
+  const {segs, len} = profPts(t), all = segs.flat(), lo = Math.min(...all.map(p => p.y)) - 250, hi = Math.max(...all.map(p => p.y)) + 150;
+  const padL = big ? 8 : 4, padR = big ? 64 : 4, top = big ? 46 : 16, bot = big ? 34 : 0;
+  const X = x => padL + x / len * (W - padL - padR), Y = y => top + (1 - (y - lo) / (hi - lo)) * (Hh - top - bot);
+  let g = '';
+  if (big) for (let a = Math.ceil(lo / 500) * 500; a < hi; a += 500) g += `<line x1="0" x2="${W}" y1="${Y(a).toFixed(1)}" y2="${Y(a).toFixed(1)}" stroke="rgba(255,255,255,.14)"/><text x="${W - 4}" y="${(Y(a) - 5).toFixed(1)}" text-anchor="end" fill="rgba(255,255,255,.55)" font-size="12">${nf(a)} m</text>`;
+  for (const s of segs) {
+   if (!s.length) continue;
+   const line = s.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('');
+   g += `<path d="${line}L${X(s[s.length - 1].x).toFixed(1)} ${Hh}L${X(s[0].x).toFixed(1)} ${Hh}Z" fill="rgba(220,236,246,.22)"/><path d="${line}" fill="none" stroke="#f2f7fa" stroke-width="${big ? 3 : 2}" stroke-linejoin="round"/>`;
+  }
+  for (let i = 0; i < segs.length - 1; i++) { const a = segs[i][segs[i].length - 1], b = segs[i + 1][0]; if (a && b) g += `<path d="M${X(a.x)} ${Y(a.y)}L${X(b.x)} ${Y(b.y)}" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-dasharray="3 6" fill="none"/>`; }
+  const huts = all.filter(p => p.hut), many = huts.length > 6 || W < 600;
+  huts.forEach((p, i) => {
+   const cx = X(p.x), cy = Y(p.y);
+   g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${big ? 8 : 5}" fill="var(--${p.hut.z})" stroke="#fff" stroke-width="${big ? 3 : 2}"/>`;
+   if (big) {
+    const anchor = i === 0 ? 'start' : i === huts.length - 1 ? 'end' : 'middle';
+    g += `<text x="${cx.toFixed(1)}" y="${(cy - 16).toFixed(1)}" text-anchor="${anchor}" fill="#fff" font-size="${many ? 14 : 15}" font-weight="800">${many ? i + 1 : esc(p.hut.n)}</text>`;
+    if (!many) g += `<text x="${cx.toFixed(1)}" y="${(Hh - 10).toFixed(1)}" text-anchor="${anchor}" fill="rgba(255,255,255,.7)" font-size="13">${p.hut.h ? nf(p.hut.h) + ' m' : ''}</text>`;
+   }
+  });
+  svg.innerHTML = g;
+ };
+ const profObs = new ResizeObserver(es => { for (const e of es) { const s = e.target, t = T.find(x => x.id === s.dataset.t); if (t) drawProf(s, t, s.dataset.mode); } });
+ const mountProfiles = root => root.querySelectorAll('svg[data-t]').forEach(s => { drawProf(s, T.find(x => x.id === s.dataset.t), s.dataset.mode); profObs.observe(s); });
+
+ const sketch = (t, w = 420, hgt = 300) => {
   const p = t.huts.map(i => by[i]), la = p.map(h => h.lat), lo = p.map(h => h.lon);
   const x0 = Math.min(...lo), x1 = Math.max(...lo), y0 = Math.min(...la), y1 = Math.max(...la);
-  const k = Math.cos((y0 + y1) / 2 * Math.PI / 180), sx = (x1 - x0) * k || .01, sy = (y1 - y0) || .01, s = Math.min((w - 40) / sx, (hgt - 30) / sy);
+  const k = Math.cos((y0 + y1) / 2 * Math.PI / 180), sx = (x1 - x0) * k || .01, sy = (y1 - y0) || .01, s = Math.min((w - 60) / sx, (hgt - 50) / sy);
   const X = h => w / 2 + ((h.lon - (x0 + x1) / 2) * k) * s, Y = h => hgt / 2 - (h.lat - (y0 + y1) / 2) * s;
-  let d = '', open = false, last = null;
-  for (const s2 of t.s) { if (typeof s2 === 'object') { open = false; continue; } const h = by[s2]; d += (open ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(h).toFixed(1); open = true; last = h; }
-  return `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Schets van de route ${esc(t.n)}"><path d="${d}" fill="none" style="stroke:var(--red)" stroke-width="3" stroke-dasharray="8 5" stroke-linecap="round"/>${p.map(h => `<circle cx="${X(h).toFixed(1)}" cy="${Y(h).toFixed(1)}" r="6" style="fill:var(--${h.z});stroke:var(--bg)" stroke-width="2"/>`).join('')}</svg>`;
+  let d = '';
+  t.items.forEach((it, i) => { const h = by[it.id]; d += (i && !t.items[i - 1].after?.gap ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(h).toFixed(1); });
+  return `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Schets van de route ${esc(t.n)}, noorden boven"><path d="${d}" fill="none" stroke="var(--redt)" stroke-width="3" stroke-dasharray="8 5" stroke-linecap="round"/>${p.map((h, i) => `<circle cx="${X(h).toFixed(1)}" cy="${Y(h).toFixed(1)}" r="9" fill="var(--${h.z})" stroke="var(--bg)" stroke-width="2"/><text x="${X(h).toFixed(1)}" y="${(Y(h) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${i + 1}</text>`).join('')}<text x="${w - 12}" y="22" text-anchor="end" font-size="13" fill="var(--mut)">N ↑</text></svg>`;
  };
- const card = t => `<a class="card" href="#tocht-${t.id}">${sketch(t)}<h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)} · ${esc(t.dagen)} · ${t.huts.length} hutten</span><span>${esc(t.kort)}</span></a>`;
+ const card = t => `<a class="card" href="#tocht-${t.id}"><div class="pic"><span class="d">${esc(t.dagen)}</span><svg data-t="${t.id}" data-mode="small" aria-hidden="true"></svg></div><div class="bd"><h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)}</span><span>${esc(t.kort)}</span><div class="chips"><span>${t.huts.length} hutten</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span></div></div></a>`;
  $('cards').innerHTML = T.map(card).join('');
- $('cards-home').innerHTML = T.slice(0, 3).map(card).join('');
+ $('cards-home').innerHTML = T.filter(t => ['rosengarten', 'tmb-west', 'vanoise'].includes(t.id)).map(card).join('');
+ mountProfiles(document);
 
  // start
  const cnt = k => H.filter(h => h.z === k).length;
- $('figs').innerHTML = [[H.length, 'hutten in vijf landen'], [T.length, 'uitgewerkte tochten'], [cnt('A'), 'hutten werken met AIC of geschoold personeel'], [STAND.replace(' 2026', ''), 'laatste controle van de bronnen']].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ $('arms').innerHTML = [['#tochten', 'Tochten', `${T.length} routes van 2 tot 11 dagen`, `${T.length}`], ['#kaart', 'Kaart', `${H.length} hutten in vijf landen`, `${H.length}`], ['#voorbereiding', 'Meldbrief', 'In het Duits, Frans, Italiaans en Engels', '4 talen'], ['#ervaringen', 'Ervaring delen', 'Help de volgende wandelaar', '']].map(([h, b, s, n]) => `<a class="arm" href="${h}"><div><b>${b}</b><br><span>${s}</span></div><span class="t">${n}</span><span class="tip" aria-hidden="true"></span></a>`).join('');
  const mx = Math.max(...Object.keys(Z).map(cnt));
- $('lv').innerHTML = Object.keys(Z).map(k => `<div><span class="tag">${dot(k)}<b style="color:var(--ink)">${Z[k]}</b></span><span class="bar" style="--c:var(--${k});width:${cnt(k) / mx * 100}%"></span><small>${cnt(k)} hutten</small></div><small style="margin:-4px 0 8px;display:block">${ZU[k]}</small>`).join('');
+ $('lv').innerHTML = Object.keys(Z).map(k => `<div><span class="badge" style="--c:var(--${k})">${dot(k)}${Z[k]}</span><span class="bar" style="--c:var(--${k});width:${cnt(k) / mx * 100}%"></span><span class="n">${cnt(k)}</span><small>${ZU[k]}</small></div>`).join('');
  $('stand').textContent = `De bronnen zijn voor het laatst nagekeken op ${STAND}. ${H.length} hutten, waarvan ${cnt('A')} met AIC of geschoold personeel en ${cnt('X')} die we afraden.`;
 
  // tochtpagina
  const showTocht = id => {
   const t = T.find(x => x.id === id); if (!t) return go('tochten');
-  const hutLi = i => { const h = by[i]; return `<li><span class="rail">${dot(h.z)}</span><div class="body"><a href="#hut-${h.id}"><b>${esc(h.n)}</b></a>${h.h ? `, ${h.h} m` : ''}<br><span class="tag">${Z[h.z]}</span><br>${esc(h.t)}`; };
-  const items = [];
-  for (const s of t.s) {
-   const last = items[items.length - 1];
-   if (typeof s === 'object') { if (last) last.after = {gap: s.gap}; continue; }
-   if (last && !last.after) { const e = leg(last.id, s); last.after = e ? {from: last.id, to: s, ...e} : {gap: 'Looptijd naar de volgende hut onbekend.'}; }
-   items.push({id: s});
-  }
-  const legTxt = l => l.gap ? esc(l.gap) : `Naar de volgende hut: ± ${uur(l.t)}, ${km(l.m)}, ${r10(l.up)} m stijgen, ${r10(l.dn)} m dalen${l.t3 ? '. Veeleisend bergpad (T3)' : ''}. <a href="${esc(komoot([l.from, l.to], 13))}" target="_blank" rel="noopener">Bekijk in Komoot</a>`;
-  const html = items.map(it => hutLi(it.id).replace('<li>', `<li${it.after?.gap ? ' class="gap"' : ''}>`) + (it.after ? `<span class="leg">${legTxt(it.after)}</span>` : '') + '</div></li>').join('');
-  $('tocht').innerHTML = `<p><a href="#tochten">Alle tochten</a></p><h1>${esc(t.n)}</h1><p class="note">${esc(t.land)} · ${esc(t.dagen)} · ${esc(t.niveau)}</p>
-  <div class="two"><div><p>${esc(t.kort)}</p><p><b>${t.huts.length} hutten</b>, samen ${km(t.km)} en ${r10(t.up).toLocaleString('nl-NL')} m stijgen tussen de hutten uit de lijst.</p><ol class="steps">${html}</ol></div>
-  <div><div class="sketch">${sketch(t, 420, 300)}</div><h3>Let op</h3><ul class="check">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">Nog niet door ons zelf gelopen. De informatie per hut komt uit online bronnen, stand ${STAND}.</p><div class="cta"><a href="${esc(komoot(t.huts, 11))}" target="_blank" rel="noopener">Hele route in Komoot</a><a href="#voorbereiding">Meldbrief voor de hutten</a></div></div></div>`;
+  const legTxt = (l, dag) => l.gap ? `<b>Geen hut uit de lijst.</b> ${esc(l.gap)}` : `<span>${t.gaps ? 'Naar' : `<b>Dag ${dag}</b> naar`} ${esc(by[l.to].n)}</span><span class="t">${uur(l.t)}</span><span>${km(l.m)} • ${r10(l.up)} m op • ${r10(l.dn)} m af${l.t3 ? ' • <b>T3</b>' : ''}</span><a href="${esc(komoot([l.from, l.to], 13))}" target="_blank" rel="noopener">Komoot</a>`;
+  let dag = 1;
+  const days = t.items.map((it, i) => { const h = by[it.id];
+   const hut = `<div class="day"><div class="no">nacht<b>${i + 1}</b></div><div class="hut" style="--c:var(--${h.z})"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3><span class="alt">${h.h ? nf(h.h) + ' m • ' : ''}${esc(h.w)}</span><br><span class="badge" style="--c:var(--${h.z});margin-top:8px">${dot(h.z)}${Z[h.z]}</span><p>${esc(h.t)}</p></div></div>`;
+   const w = it.after ? `<div class="walk${it.after.gap ? ' gap' : ''}"><span class="rail"></span><div class="sg">${legTxt(it.after, ++dag)}</div></div>` : '';
+   return hut + w; }).join('');
+  const parts = t.deel ? T.filter(x => x.deel === t.deel && x.id !== t.id) : [];
+  const lv = Object.keys(Z).map(k => [k, t.huts.filter(i => by[i].z === k).length]).filter(x => x[1]);
+  $('tocht').innerHTML = `<div class="th"><div class="w"><a href="#tochten">Alle tochten</a><h1>${esc(t.n)}</h1><p class="sub">${esc(t.land)} • ${esc(t.dagen)} • ${esc(t.niveau)}</p><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Geschat hoogteprofiel van ${esc(t.n)}"></svg></div></div>
+  <div class="w"><div class="facts"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span>dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span>km tussen de hutten</span></div><div><b>${nf(r10(t.up))}</b><span>meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span>m hoogste punt, geschat</span></div><div><b>${t.huts.length}</b><span>hutten: ${lv.map(([k, n]) => `${n} ${Z[k]}`).join(', ')}</span></div></div>
+  <div class="tl"><div><p style="font-size:19px">${esc(t.kort)}</p><h2 style="margin-top:28px">Dag voor dag</h2>${days}<p class="note" style="margin-top:20px">Nog niet door ons zelf gelopen. De informatie per hut komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p></div>
+  <aside class="side"><div class="box">${sketch(t)}</div><div class="box"><h3>Let op</h3><ul class="check">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="cta" style="margin:0"><a class="btn pri" href="#voorbereiding">Meldbrief voor de hutten</a><a class="btn" href="${esc(komoot(t.huts, 11))}" target="_blank" rel="noopener">Hele route in Komoot</a></div>
+  ${parts.length ? `<div><h3>Meer rond de Mont Blanc</h3><div class="more">${parts.map(p => `<a href="#tocht-${p.id}"><span>${esc(p.n)}</span><span>${esc(p.dagen)}</span></a>`).join('')}</div></div>` : ''}</aside></div></div>`;
+  mountProfiles($('tocht'));
  };
 
  // hutpagina
@@ -120,12 +173,12 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   const h = by[id]; if (!h) return go('kaart');
   const nb = h.z === 'X' ? [] : reach(id);
   const inT = T.filter(t => t.huts.includes(id));
-  $('hut').innerHTML = `<p><a href="#kaart">Terug naar de kaart</a></p><h1>${esc(h.n)}</h1><p class="tag">${dot(h.z)}${Z[h.z]}</p>
-  <div class="two"><div><p>${esc(h.w)}${h.h ? `, ${h.h} m` : ''}. ${esc(h.g)}.</p><p style="font-size:19px">${esc(h.t)}</p><p class="note">${ZU[h.z]}${h.ca ? ' De locatie op de kaart is bij benadering.' : ''}</p>
-  <p><a href="${esc(h.u)}" target="_blank" rel="noopener">Bron</a> · <a href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lon}#map=15/${h.lat}/${h.lon}" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="${esc(komoot([id], 14))}" target="_blank" rel="noopener">Komoot</a></p>
-  ${inT.length ? `<h3>Onderdeel van</h3><p>${inT.map(t => `<a href="#tocht-${t.id}">${esc(t.n)}</a>`).join(', ')}</p>` : ''}
-  <div class="cta"><a href="#ervaringen">Deel je ervaring met deze hut</a></div></div>
-  <div>${h.z === 'X' ? '<h3>Looptijden</h3><p>Voor deze hut tonen we geen looptijden, omdat hij bij coeliakie minder geschikt is.</p>' : `<h3>Andere hutten binnen 8 uur</h3>${nb.length ? `<ul class="nb">${nb.map(x => `<li><a href="#hut-${x.id}">${dot(by[x.id].z)}<b>${esc(by[x.id].n)}</b><b>± ${uur(x.t)}</b><small>${km(x.m)}, ${r10(x.up)} m stijgen, ${r10(x.dn)} m dalen${x.via.length ? '. Via ' + x.via.map(v => esc(by[v].n)).join(' en ') : ''}${x.t3 ? '. Veeleisend bergpad (T3)' : ''}</small></a></li>`).join('')}</ul>` : '<p>Geen andere hut uit de lijst op loopafstand.</p>'}`}</div></div>`;
+  $('hut').innerHTML = `<div class="hh" style="--c:var(--${h.z})"><div class="w"><a href="#kaart">Terug naar de kaart</a><h1>${esc(h.n)}</h1><span class="badge" style="--c:var(--${h.z})">${dot(h.z)}${Z[h.z]}</span><p style="margin-top:12px;color:#cfe0ea">${esc(h.w)}${h.h ? `, ${nf(h.h)} m` : ''} • ${esc(h.g)}</p></div></div>
+  <div class="w pad two"><div><p class="quote">${esc(h.t)}</p><p class="note">${ZU[h.z]}${h.ca ? ' De locatie op de kaart is bij benadering.' : ''}</p>
+  <p><a href="${esc(h.u)}" target="_blank" rel="noopener">Bron</a> &middot; <a href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lon}#map=15/${h.lat}/${h.lon}" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="${esc(komoot([id], 14))}" target="_blank" rel="noopener">Komoot</a></p>
+  ${inT.length ? `<h3 style="margin-top:28px">Onderdeel van</h3><div class="more">${inT.map(t => `<a href="#tocht-${t.id}"><span>${esc(t.n)}</span><span>${esc(t.dagen)}</span></a>`).join('')}</div>` : ''}
+  <div class="cta"><a class="btn" href="#ervaringen">Deel je ervaring met deze hut</a></div></div>
+  <div>${h.z === 'X' ? '<h3>Looptijden</h3><p>Voor deze hut tonen we geen looptijden, omdat hij bij coeliakie minder geschikt is.</p>' : `<h3>Lopen naar andere hutten</h3>${nb.length ? nb.map(x => `<div class="walk" style="grid-template-columns:minmax(0,1fr)"><div class="sg"><span><b>${dot(by[x.id].z)} <a href="#hut-${x.id}">${esc(by[x.id].n)}</a></b></span><span class="t">${uur(x.t)}</span><span>${km(x.m)} • ${r10(x.up)} m op${x.via.length ? ' • via ' + x.via.map(v => esc(by[v].n)).join(' en ') : ''}${x.t3 ? ' • <b>T3</b>' : ''}</span></div></div>`).join('') : '<p>Geen andere hut uit de lijst op loopafstand.</p>'}`}</div></div>`;
   try { $('e-hut').value = id; } catch (e) {}
  };
 
