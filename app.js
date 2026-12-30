@@ -47,7 +47,7 @@ Many thanks and kind regards,
 (name)`
 };
 
-Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/base.json'].map(load)).then(([H, R, T, B]) => {
+Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/base.json', 'data/fotos.json'].map(load)).then(([H, R, T, B, F]) => {
  const by = Object.fromEntries(H.map(h => [h.id, h]));
  // graaf van looptijden, beide richtingen
  const E = {};
@@ -78,50 +78,100 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   t.huts = t.items.map(i => i.id);
   const legs = t.items.map(i => i.after).filter(l => l && !l.gap);
   t.km = legs.reduce((a, l) => a + l.m, 0); t.up = legs.reduce((a, l) => a + l.up, 0); t.uur = legs.reduce((a, l) => a + l.t, 0);
-  t.top = Math.max(...t.items.map(i => Math.max(by[i.id].h || 0, i.after && !i.after.gap ? (by[i.id].h || 0) + i.after.up : 0)));
+  t.top = Math.max(...t.items.map(i => { const a = by[i.id].h || 0, l = i.after; if (!l || l.gap) return a; const b = by[l.to].h || 0; return Math.max(a, b + 0, Math.max(a, b) + Math.max(0, l.up - Math.max(0, b - a)) / 2); }));
   t.gaps = t.items.filter(i => i.after?.gap).length;
  }
  const nf = n => Math.round(n).toLocaleString('nl-NL');
+ // foto's van Unsplash, met naam van de fotograaf en link naar de foto
+ const UTM = '?utm_source=glutenvrije_huttentochten&utm_medium=referral';
+ const img = (k, small, eager) => { const f = F[k]; return f ? `<img class="bg" src="img/${k}${small ? '-k' : ''}.jpg" alt="${esc(f.o)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : ''; };
+ const cred = k => { const f = F[k]; return f ? `<span class="cr">${esc(f.o)}. Foto: <a href="https://unsplash.com/@${f.a}${UTM}" target="_blank" rel="noopener">${esc(f.n)}</a> / <a href="https://unsplash.com/photos/${f.p}${UTM}" target="_blank" rel="noopener">Unsplash</a></span>` : ''; };
+ document.querySelectorAll('[data-foto]').forEach(e => { e.insertAdjacentHTML('afterbegin', img(e.dataset.foto, e.dataset.klein, e.classList.contains('hero'))); e.insertAdjacentHTML('beforeend', cred(e.dataset.foto)); });
+ $('fotos').innerHTML = Object.entries(F).map(([k, f]) => `<li>${esc(f.o)}: <a href="https://unsplash.com/photos/${f.p}${UTM}" target="_blank" rel="noopener">foto</a> van <a href="https://unsplash.com/@${f.a}${UTM}" target="_blank" rel="noopener">${esc(f.n)}</a></li>`).join('');
 
  // hoogteprofiel: hutten op hun hoogte, ertussen een geschatte top (hoogte + meters stijgen)
  const profPts = t => {
   const segs = [[]]; let x = 0;
   for (const it of t.items) {
    const h = by[it.id], y = h.h || 0;
-   segs[segs.length - 1].push({x, y, hut: h});
+   segs[segs.length - 1].push({x, y, hut: h, leg: it.after && !it.after.gap ? it.after : null});
    const l = it.after;
    if (!l) continue;
    if (l.gap) { x += 6000; segs.push([]); continue; }
-   const nxt = by[l.to], top = y + l.up;
-   if (top > Math.max(y, nxt.h || 0) + 40) segs[segs.length - 1].push({x: x + l.m * .5, y: top});
+   const nxt = by[l.to], hb = nxt.h || 0, top = Math.max(y, hb) + Math.max(0, l.up - Math.max(0, hb - y)) / 2;
+   if (top > Math.max(y, nxt.h || 0) + 40) segs[segs.length - 1].push({x: x + l.m * .5, y: top, peak: true});
    x += l.m;
   }
   return {segs, len: x};
  };
+ // vloeiende lijn door de punten zonder over- of onderschieten (monotone kubische spline)
+ const mono = P => {
+  const n = P.length; if (n < 2) return n ? `M${P[0].X} ${P[0].Y}` : '';
+  const dx = [], m = [], tg = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1].X - P[i].X || 1e-6; m[i] = (P[i + 1].Y - P[i].Y) / dx[i]; }
+  tg[0] = m[0]; tg[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) tg[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (!m[i]) { tg[i] = tg[i + 1] = 0; continue; } const a = tg[i] / m[i], b = tg[i + 1] / m[i], s = a * a + b * b; if (s > 9) { const k = 3 / Math.sqrt(s); tg[i] = k * a * m[i]; tg[i + 1] = k * b * m[i]; } }
+  const f = v => v.toFixed(1);
+  let d = `M${f(P[0].X)} ${f(P[0].Y)}`;
+  for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3; d += `C${f(P[i].X + h)} ${f(P[i].Y + tg[i] * h)} ${f(P[i + 1].X - h)} ${f(P[i + 1].Y - tg[i + 1] * h)} ${f(P[i + 1].X)} ${f(P[i + 1].Y)}`; }
+  return d;
+ };
+ const house = (x, y, s, fill) => `<path d="M${x - s} ${y + s * .2}L${x} ${y - s}L${x + s} ${y + s * .2}V${y + s * 1.1}H${x - s}Z" fill="${fill}" stroke="#fff" stroke-width="${s > 7 ? 2.5 : 1.8}" stroke-linejoin="round"/>`;
+ let profN = 0;
  const drawProf = (svg, t, mode) => {
-  const W = svg.clientWidth || 600, big = mode === 'big', Hh = big ? (W < 600 ? 220 : 280) : 110;
+  const W = svg.clientWidth || 600, big = mode === 'big', Hh = big ? (W < 600 ? 240 : 300) : 96;
   svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('height', Hh);
-  const {segs, len} = profPts(t), all = segs.flat(), lo = Math.min(...all.map(p => p.y)) - 250, hi = Math.max(...all.map(p => p.y)) + 150;
-  const padL = big ? 8 : 4, padR = big ? 64 : 4, top = big ? 46 : 16, bot = big ? 34 : 0;
+  const {segs, len} = profPts(t), all = segs.flat();
+  const lo = Math.min(...all.map(p => p.y)) - (big ? 350 : 500), hi = Math.max(...all.map(p => p.y)) + (big ? 60 : 80);
+  const padL = big ? 14 : 10, padR = big ? 62 : 10, top = big ? 64 : 14, bot = big ? 40 : 0;
   const X = x => padL + x / len * (W - padL - padR), Y = y => top + (1 - (y - lo) / (hi - lo)) * (Hh - top - bot);
-  let g = '';
-  if (big) for (let a = Math.ceil(lo / 500) * 500; a < hi; a += 500) g += `<line x1="0" x2="${W}" y1="${Y(a).toFixed(1)}" y2="${Y(a).toFixed(1)}" stroke="rgba(255,255,255,.14)"/><text x="${W - 4}" y="${(Y(a) - 5).toFixed(1)}" text-anchor="end" fill="rgba(255,255,255,.55)" font-size="12">${nf(a)} m</text>`;
-  for (const s of segs) {
-   if (!s.length) continue;
-   const line = s.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('');
-   g += `<path d="${line}L${X(s[s.length - 1].x).toFixed(1)} ${Hh}L${X(s[0].x).toFixed(1)} ${Hh}Z" fill="rgba(220,236,246,.22)"/><path d="${line}" fill="none" stroke="#f2f7fa" stroke-width="${big ? 3 : 2}" stroke-linejoin="round"/>`;
+  const id = 'pf' + (++profN), base = Hh - bot;
+  const txt = (x, y, s, a, w, c, sz) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" fill="${c}" stroke="rgba(9,28,42,.75)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
+  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${big ? .42 : .55}"/><stop offset=".6" stop-color="#fff" stop-opacity="${big ? .12 : .2}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  if (big) {
+   for (let a = Math.ceil(lo / 500) * 500; a < hi; a += 500) { const y = Y(a); if (y > base - 6 || y < top - 20) continue; g += `<line x1="${padL}" x2="${W - padR + 8}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 5"/><text x="${W - 2}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="rgba(255,255,255,.65)" font-size="12">${nf(a)} m</text>`; }
+   g += `<line x1="${padL}" x2="${W - padR + 8}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.35)"/>`;
   }
-  for (let i = 0; i < segs.length - 1; i++) { const a = segs[i][segs[i].length - 1], b = segs[i + 1][0]; if (a && b) g += `<path d="M${X(a.x)} ${Y(a.y)}L${X(b.x)} ${Y(b.y)}" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-dasharray="3 6" fill="none"/>`; }
-  const huts = all.filter(p => p.hut), many = huts.length > 6 || W < 600;
-  huts.forEach((p, i) => {
-   const cx = X(p.x), cy = Y(p.y);
-   g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${big ? 8 : 5}" fill="var(--${p.hut.z})" stroke="#fff" stroke-width="${big ? 3 : 2}"/>`;
-   if (big) {
-    const anchor = i === 0 ? 'start' : i === huts.length - 1 ? 'end' : 'middle';
-    g += `<text x="${cx.toFixed(1)}" y="${(cy - 16).toFixed(1)}" text-anchor="${anchor}" fill="#fff" font-size="${many ? 14 : 15}" font-weight="800">${many ? i + 1 : esc(p.hut.n)}</text>`;
-    if (!many) g += `<text x="${cx.toFixed(1)}" y="${(Hh - 10).toFixed(1)}" text-anchor="${anchor}" fill="rgba(255,255,255,.7)" font-size="13">${p.hut.h ? nf(p.hut.h) + ' m' : ''}</text>`;
-   }
+  const S = segs.filter(s => s.length).map(s => s.map(p => ({...p, X: X(p.x), Y: Y(p.y)})));
+  // verbindingen over gaten
+  for (let i = 0; i < S.length - 1; i++) { const a = S[i][S[i].length - 1], b = S[i + 1][0]; g += `<path d="M${a.X.toFixed(1)} ${a.Y.toFixed(1)}L${b.X.toFixed(1)} ${b.Y.toFixed(1)}" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>`; if (big && b.X - a.X > 70) g += txt((a.X + b.X) / 2, Math.max(a.Y, b.Y) + 24, 'geen hut uit de lijst', 'middle', 600, 'rgba(255,255,255,.8)', 12); }
+  for (const s of S) {
+   const d = mono(s);
+   g += `<path d="${d}L${s[s.length - 1].X.toFixed(1)} ${Hh}L${s[0].X.toFixed(1)} ${Hh}Z" fill="url(#${id})"/>`;
+   if (big) g += `<path d="${d}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
+   g += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${big ? 3 : 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  const huts = S.flat().filter(p => p.hut), many = huts.length > 6 || W < 600;
+  const boxes = [], free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const span = (x, a, w) => a === 'start' ? [x, x + w] : a === 'end' ? [x - w, x] : [x - w / 2, x + w / 2];
+  if (big) huts.forEach(p => { g += `<line x1="${p.X.toFixed(1)}" x2="${p.X.toFixed(1)}" y1="${(p.Y + 10).toFixed(1)}" y2="${base}" stroke="rgba(255,255,255,.45)" stroke-dasharray="1 4" stroke-linecap="round" stroke-width="2"/>`; });
+  // namen van de hutten: boven het huisje, of eronder als er geen plek is
+  if (big) huts.forEach((p, i) => {
+   const a = i === 0 ? 'start' : i === huts.length - 1 ? 'end' : 'middle', x = p.X + (a === 'start' ? -8 : a === 'end' ? 8 : 0);
+   const name = many ? String(i + 1) : p.hut.n, w = Math.max(name.length * 8.4, many ? 14 : 56), [x0, x1] = span(x, a, w);
+   const up = [x0 - 4, p.Y - 50, x1 + 4, p.Y - 12], dn = [x0 - 4, p.Y + 14, x1 + 4, p.Y + 52];
+   const b = free(up) || !free(dn) ? up : dn, y = b === up ? p.Y - 34 : p.Y + 30;
+   boxes.push(b, [p.X - 10, p.Y - 12, p.X + 10, p.Y + 10]);
+   g += txt(x, y, esc(name), a, 800, '#fff', many ? 14 : 15);
+   if (!many && p.hut.h) g += txt(x, y + 16, nf(p.hut.h) + ' m', a, 400, 'rgba(255,255,255,.8)', 12);
   });
+  if (big) {
+   // dagen langs de onderrand, toppen met geschatte hoogte
+   let dag = 0;
+   S.forEach(s => s.forEach((p, i) => {
+    if (!p.hut || !p.leg) return; dag++;
+    const nx = s.slice(i + 1).find(q => q.hut); if (!nx) return;
+    const mid = (p.X + nx.X) / 2, w = nx.X - p.X;
+    if (w > 64) g += txt(mid, base + 17, t.gaps ? uur(p.leg.t) : `Dag ${dag}`, 'middle', 800, '#fff', 13) + (w > 110 && !t.gaps ? txt(mid, base + 33, uur(p.leg.t), 'middle', 400, 'rgba(255,255,255,.75)', 12) : '');
+    const pk = s.slice(i + 1, s.indexOf(nx)).find(q => q.peak);
+    if (!pk) return;
+    const pb = [pk.X - 8, pk.Y - 16, pk.X + 8, pk.Y - 4];
+    if (!free(pb)) return; boxes.push(pb);
+    g += `<path d="M${pk.X.toFixed(1)} ${(pk.Y - 13).toFixed(1)}l5 8h-10z" fill="#fff"/>` ;
+   }));
+  }
+  huts.forEach(p => { g += house(p.X, p.Y - (big ? 3 : 2), big ? 9 : 5.5, `var(--${p.hut.z})`); });
   svg.innerHTML = g;
  };
  const profObs = new ResizeObserver(es => { for (const e of es) { const s = e.target, t = T.find(x => x.id === s.dataset.t); if (t) drawProf(s, t, s.dataset.mode); } });
@@ -136,7 +186,7 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   t.items.forEach((it, i) => { const h = by[it.id]; d += (i && !t.items[i - 1].after?.gap ? 'L' : 'M') + X(h).toFixed(1) + ' ' + Y(h).toFixed(1); });
   return `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Schets van de route ${esc(t.n)}, noorden boven"><path d="${d}" fill="none" stroke="var(--redt)" stroke-width="3" stroke-dasharray="8 5" stroke-linecap="round"/>${p.map((h, i) => `<circle cx="${X(h).toFixed(1)}" cy="${Y(h).toFixed(1)}" r="9" fill="var(--${h.z})" stroke="var(--bg)" stroke-width="2"/><text x="${X(h).toFixed(1)}" y="${(Y(h) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${i + 1}</text>`).join('')}<text x="${w - 12}" y="22" text-anchor="end" font-size="13" fill="var(--mut)">N ↑</text></svg>`;
  };
- const card = t => `<a class="card" href="#tocht-${t.id}"><div class="pic"><span class="d">${esc(t.dagen)}</span><svg data-t="${t.id}" data-mode="small" aria-hidden="true"></svg></div><div class="bd"><h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)}</span><span>${esc(t.kort)}</span><div class="chips"><span>${t.huts.length} hutten</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span></div></div></a>`;
+ const card = t => `<a class="card" href="#tocht-${t.id}"><div class="pic">${img(t.foto, true)}<span class="d">${esc(t.dagen)}</span><svg data-t="${t.id}" data-mode="small" aria-hidden="true"></svg></div><div class="bd"><h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)}</span><span>${esc(t.kort)}</span><div class="chips"><span>${t.huts.length} hutten</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span></div></div></a>`;
  $('cards').innerHTML = T.map(card).join('');
  $('cards-home').innerHTML = T.filter(t => ['rosengarten', 'tmb-west', 'vanoise'].includes(t.id)).map(card).join('');
  mountProfiles(document);
@@ -159,7 +209,7 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
    return hut + w; }).join('');
   const parts = t.deel ? T.filter(x => x.deel === t.deel && x.id !== t.id) : [];
   const lv = Object.keys(Z).map(k => [k, t.huts.filter(i => by[i].z === k).length]).filter(x => x[1]);
-  $('tocht').innerHTML = `<div class="th"><div class="w"><a href="#tochten">Alle tochten</a><h1>${esc(t.n)}</h1><p class="sub">${esc(t.land)} • ${esc(t.dagen)} • ${esc(t.niveau)}</p><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Geschat hoogteprofiel van ${esc(t.n)}"></svg></div></div>
+  $('tocht').innerHTML = `<div class="th">${img(t.foto, false, true)}<div class="w"><a href="#tochten">Alle tochten</a><h1>${esc(t.n)}</h1><p class="sub">${esc(t.land)} • ${esc(t.dagen)} • ${esc(t.niveau)}</p><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Geschat hoogteprofiel van ${esc(t.n)}"></svg></div>${cred(t.foto)}</div>
   <div class="w"><div class="facts"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span>dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span>km tussen de hutten</span></div><div><b>${nf(r10(t.up))}</b><span>meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span>m hoogste punt, geschat</span></div><div><b>${t.huts.length}</b><span>hutten: ${lv.map(([k, n]) => `${n} ${Z[k]}`).join(', ')}</span></div></div>
   <div class="tl"><div><p style="font-size:19px">${esc(t.kort)}</p><h2 style="margin-top:28px">Dag voor dag</h2>${days}<p class="note" style="margin-top:20px">Nog niet door ons zelf gelopen. De informatie per hut komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p></div>
   <aside class="side"><div class="box">${sketch(t)}</div><div class="box"><h3>Let op</h3><ul class="check">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -173,7 +223,9 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   const h = by[id]; if (!h) return go('kaart');
   const nb = h.z === 'X' ? [] : reach(id);
   const inT = T.filter(t => t.huts.includes(id));
-  $('hut').innerHTML = `<div class="hh" style="--c:var(--${h.z})"><div class="w"><a href="#kaart">Terug naar de kaart</a><h1>${esc(h.n)}</h1><span class="badge" style="--c:var(--${h.z})">${dot(h.z)}${Z[h.z]}</span><p style="margin-top:12px;color:#cfe0ea">${esc(h.w)}${h.h ? `, ${nf(h.h)} m` : ''} • ${esc(h.g)}</p></div></div>
+  let fk = inT[0]?.foto, bd = .5;
+  if (!fk) { fk = 'rifugio'; for (const t of T) for (const i of t.huts) { const d = Math.hypot(by[i].lat - h.lat, (by[i].lon - h.lon) * .7); if (d < bd) { bd = d; fk = t.foto; } } }
+  $('hut').innerHTML = `<div class="hh" style="--c:var(--${h.z})">${img(fk, false, true)}<div class="w"><a href="#kaart">Terug naar de kaart</a><h1>${esc(h.n)}</h1><span class="badge" style="--c:var(--${h.z})">${dot(h.z)}${Z[h.z]}</span><p style="margin-top:12px;color:#cfe0ea">${esc(h.w)}${h.h ? `, ${nf(h.h)} m` : ''} • ${esc(h.g)}</p></div>${cred(fk)}</div>
   <div class="w pad two"><div><p class="quote">${esc(h.t)}</p><p class="note">${ZU[h.z]}${h.ca ? ' De locatie op de kaart is bij benadering.' : ''}</p>
   <p><a href="${esc(h.u)}" target="_blank" rel="noopener">Bron</a> &middot; <a href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lon}#map=15/${h.lat}/${h.lon}" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="${esc(komoot([id], 14))}" target="_blank" rel="noopener">Komoot</a></p>
   ${inT.length ? `<h3 style="margin-top:28px">Onderdeel van</h3><div class="more">${inT.map(t => `<a href="#tocht-${t.id}"><span>${esc(t.n)}</span><span>${esc(t.dagen)}</span></a>`).join('')}</div>` : ''}

@@ -17,3 +17,7 @@ python3 -m http.server
 ```
 
 Open daarna http://localhost:8000.
+
+## Foto's
+
+De foto's in `img/` komen van Unsplash (Unsplash-licentie). Per foto staan de fotograaf, de link en de plek in `data/fotos.json`; de site toont die bij elke foto en als lijst op de pagina Over. `img/<naam>.jpg` is 1800×960 voor koppen, `img/<naam>-k.jpg` 760×500 voor kaarten.
