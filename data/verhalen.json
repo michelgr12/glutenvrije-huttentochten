@@ -20,7 +20,16 @@
 "dt-trev-aankomst": "Je begint bij de parkeerplaats van Cant del Gal (1.184 m) achter in de Val Canali. Pad 707 volgt eerst de weg naar de weiden van Malga Canali, gaat dan langs de beek en klimt met haarspeldbochten door het naaldbos naar de hut. Een makkelijk bergpad, ongeveer 500 meter stijgen. Je bent op tijd binnen om je dieet rustig met de keuken door te nemen.",
 "dt-trev-canali": "De zwaarste dag. Achter de hut klimt pad 707 het hoge dal in naar de Passo Canali, op bijna 2.470 meter. Hoe hoger, hoe steiler en steniger: het laatste stuk gaat over puin en is als EE aangemerkt, dus je moet trittvast zijn. Op de pas kijk je over het kale hoogplateau van de Pale. Je daalt langs dezelfde weg terug en bent ruim op tijd in de hut voor het avondeten.",
 "dt-trev-oltro": "Een rustigere dag. Pad 718, een stuk van de Alta Via 2, loopt naar het zuiden over de weiden van Campigol d'Oltro en klimt daarna naar de Forcella d'Oltro, rond 2.100 meter. Vanaf de pas kijk je naar de kant van Belluno. Een goede keus als het weer onzeker is of als je benen na de Passo Canali iets korters willen. Terug langs dezelfde weg.",
-"dt-trev-vertrek": "Je loopt niet langs de heenweg terug. Volg pad 718 een klein stuk naar het zuiden tot de weiden van Campigol d'Oltro en neem daar 718B, de Troi dei Todeschi. Dat pad zakt steil door het bos naar de bodem van het dal. Langs Malga Canali loop je terug naar Cant del Gal. Bijna alleen bergaf: reken op je knieën, niet op je longen."
+"dt-trev-vertrek": "Je loopt niet langs de heenweg terug. Volg pad 718 een klein stuk naar het zuiden tot de weiden van Campigol d'Oltro en neem daar 718B, de Troi dei Todeschi. Dat pad zakt steil door het bos naar de bodem van het dal. Langs Malga Canali loop je terug naar Cant del Gal. Bijna alleen bergaf: reken op je knieën, niet op je longen.",
+"dt-vene-aankomst": "Vanaf de Passo Staulanza volg je pad 472 langs de zuidkant van de Pelmo. Het pad gaat op en neer door weiden en lariksbos, met de muren van de Pelmo steeds boven je. Onderweg kun je een korte, steile zijsprong maken naar de voetafdrukken van dinosaurussen op een rotsblok. Ongeveer drie uur, gewoon bergpad.",
+"dt-vene-arcia": "Achter de hut begint het pad Flaibani (480) naar de Forcella Val d'Arcia, op bijna 2.480 meter. Het is een steile klim over los puin, als EE aangemerkt. Op de pas kijk je in de Val d'Arcia en naar de kant van Rifugio Città di Fiume. Aan de andere kant van de pas zit een stuk met kabels. Dat hoef je niet te doen: je keert op de pas om en daalt langs dezelfde weg terug.",
+"dt-vene-vertrek": "Pad 471 daalt van de hut naar het zuidoosten, door weiden en bos naar het dorp Zoppè di Cadore. Bijna alleen bergaf, een rustige laatste dag. Regel vooraf vervoer vanuit Zoppè, want je auto staat aan de andere kant van de berg.",
+"dt-lanc-aankomst": "Vanuit het gehucht Giazzera boven Trambileno klimt pad 101 door het bos naar de Alpe Pozza. Het is een gelijkmatige klim van bijna 800 meter, zonder lastige stukken. Een overzicht van de hut noemt anderhalf uur voor dit pad, waarschijnlijk bergaf gerekend. Reken bergop op een uur of drie.",
+"dt-lanc-palon": "De grote dag. Pad 105 (de E5) klimt naar de Bocchetta delle Corde en loopt dan over het hoogplateau van de Pasubio langs de Roite en de Dente Italiano naar de Cima Palon, het hoogste punt. Hier lagen de Italiaanse en Oostenrijkse linies in de Eerste Wereldoorlog vlak tegenover elkaar, en je loopt langs loopgraven, tunnels en gedenktekens. Je daalt af naar Rifugio Achille Papa en loopt via pad 120 langs de Sette Croci terug naar de Alpe Pozza. Volgens een overzicht van de hut drie uur heen en ruim twee terug, zonder pauzes. Begin vroeg.",
+"dt-lanc-vertrek": "Langs pad 101 terug naar Giazzera, dezelfde weg als op de eerste dag. Bijna 800 meter dalen door het bos.",
+"dt-casa-aankomst": "Je parkeert bij het Albergo Sindech, net voor de Valico della Fricca. Pad 442 begint aan de overkant van de weg en klimt door beukenbos naar een open plek met uitzicht over het dal, waar de hut staat. Ongeveer anderhalf uur en 500 meter stijgen.",
+"dt-casa-becco": "Pad 442 klimt verder naar de Becco di Filadonna (2.150 m), de hoogste top van de Vigolana. Het laatste rotsige stuk aan de oostkant is heel steil en vraagt voorzichtigheid. Op de top staan twee kruisen en kijk je over het dal van Trento en de Valsugana. Terug langs dezelfde weg. Wie liever iets korters wil, kan vanaf de hut in een half uur naar de Cima Spilech, met een paar blootgestelde stukken.",
+"dt-casa-vertrek": "Langs pad 442 terug naar de Fricca. Een kleine anderhalf uur bergaf door het bos."
 },
 "tochten": {
 "rosengarten": {
@@ -434,6 +443,150 @@
 [
 "Rifugio Treviso (Bergwelten)",
 "https://www.bergwelten.com/h/rifugio-treviso"
+],
+[
+"AIC-hutten in Trentino (Girovagando in Trentino)",
+"https://girovagandointrentino.it/i-10-rifugi-del-trentino-gluten-free-in-alta-quota-senza-glutine/"
+]
+]
+},
+"venezia": {
+"intro": [
+"Rifugio Venezia ligt op 1.946 meter aan de voet van de Pelmo, een blok rots dat vanaf veel plekken in de Dolomieten te herkennen is. De hut ligt aan de Alta Via 1.",
+"De keuken biedt volgens de eigen website enkele glutenvrije gerechten, en het personeel volgde cursussen over glutenvrij koken. Daarmee is dit een van de hutten waar je met twee nachten op een vaste plek goed zit.",
+"Wie fit en ervaren is, kan in een lange dag de hele ronde om de Pelmo lopen (EE, 5 tot 8 uur). Dat staat niet in dit voorbeeld."
+],
+"praktisch": [
+[
+"Beste periode",
+"Midden in de zomer, als de hut open is. Kijk de openingsdata na op de website van de hut."
+],
+[
+"Bereikbaarheid",
+"Met de auto naar de Passo Staulanza tussen Val di Zoldo en Val Fiorentina. De afdaling eindigt in Zoppè di Cadore."
+],
+[
+"Reserveren",
+"Via de hut. Meld je dieet en stuur de meldbrief mee."
+],
+[
+"Moeilijkheid",
+"Aankomst en afdaling zijn gewone bergpaden (E). De Forcella Val d'Arcia is EE: steil los puin."
+],
+[
+"Onze route",
+"GPX berekend met BRouter over paden uit OpenStreetMap. Controleer de route op de kaart voor vertrek."
+]
+],
+"fotos": [
+"pelmo"
+],
+"bronnen": [
+[
+"Rifugio Venezia, veelgestelde vragen",
+"https://www.rifugiovenezia.it/f-a-q/"
+],
+[
+"Paden en hutten rond de Pelmo (Magico Veneto)",
+"https://www.magicoveneto.it/dolomiti/pelmo/Rifugi-e-Sentieri-Pelmo.asp"
+],
+[
+"Van de Passo Staulanza naar Rifugio Venezia",
+"https://grandeguerra.dolomiti.org/en/selva-di-cadore/experiences/trekking/trekking-passo-staulanza-rifugio-venezia-eng"
+],
+[
+"Il giro del Pelmo (Planetmountain)",
+"https://www.planetmountain.com/it/itinerari/il-giro-del-pelmo-monte-pelmo.html"
+]
+]
+},
+"lancia": {
+"intro": [
+"Rifugio Vincenzo Lancia ligt op 1.825 meter op de Alpe Pozza, aan de noordkant van de Pasubio, tussen Rovereto en Vicenza. Het is een berg vol geschiedenis: in de Eerste Wereldoorlog liep het front over de top, en op het plateau zie je nog loopgraven, tunnels en gedenktekens.",
+"De hut staat op de lijst van de Italiaanse coeliakievereniging AIC uit 2023. Met twee nachten in dezelfde hut heb je één grote dag over het plateau, met een lichte rugzak.",
+"Bekend in de buurt is ook de Strada delle 52 Gallerie, een oude militaire weg door 52 tunnels naar Rifugio Papa. Die begint aan de zuidkant en past niet in dit voorbeeld, maar is een mooie extra dag als je langer blijft."
+],
+"praktisch": [
+[
+"Beste periode",
+"Juni tot en met september. Een oudere bron noemt 1 juni tot 30 september; vraag de hut naar de data."
+],
+[
+"Bereikbaarheid",
+"Met de auto via Rovereto en Trambileno naar Giazzera. Rovereto heeft een treinstation."
+],
+[
+"Reserveren",
+"Via de hut. Meld je dieet en stuur de meldbrief mee."
+],
+[
+"Moeilijkheid",
+"Gewone bergpaden. De tweede dag is lang (ruim 15 km) en ligt grotendeels boven de 2.000 meter, zonder schaduw."
+],
+[
+"Onze route",
+"GPX berekend met BRouter over paden uit OpenStreetMap. De terugweg zou volgens ons pad 120 moeten zijn; controleer dat op de kaart."
+]
+],
+"fotos": [
+"pasubio"
+],
+"bronnen": [
+[
+"Rifugio Alpe Pozza Vincenzo Lancia (SummitPost)",
+"https://summitpost.org/rifugio-alpe-pozza-vincenzo-lancia/367416"
+],
+[
+"Pasubio: tochten en hutten (Magico Veneto)",
+"https://magicoveneto.it/Pasubio/Pasubio/Monte-Pasubio_Escursioni-Sentieri-Rifugi_Cima-Palon-Colsanto_Rifugio-Papa-Strada-delle-Gallerie.asp"
+],
+[
+"Strada delle 52 Gallerie (Trentino)",
+"https://www.trentino.com/en/leisure-activities/mountains-and-hiking/hiking-in-autumn/strada-delle-52-gallerie-road-of-52-tunnels/"
+],
+[
+"AIC-hutten in Trentino (Girovagando in Trentino)",
+"https://girovagandointrentino.it/i-10-rifugi-del-trentino-gluten-free-in-alta-quota-senza-glutine/"
+]
+]
+},
+"casarota": {
+"intro": [
+"Rifugio Casarota (Livio Ciola) is een kleine hut op ruim 1.550 meter in de Vigolana, de bergkam ten zuidoosten van Trento. Na een brand in 2000 is hij opnieuw opgebouwd. Er zijn ongeveer 34 bedden en de hut is in de zomer open, en de rest van het jaar in de weekenden.",
+"De hut staat op de lijst van de Italiaanse coeliakievereniging AIC uit 2023. Omdat de aankomst maar anderhalf uur duurt, is dit een goede eerste kennismaking met slapen in een berghut, ook met kinderen.",
+"Het hoogtepunt is de Becco di Filadonna, de hoogste top van de Vigolana. Wie meer wil, kan de top ook als rondje lopen over de kam en de Cornetto di Folgaria."
+],
+"praktisch": [
+[
+"Beste periode",
+"Zomer. Buiten het seizoen alleen in de weekenden open; vraag de hut naar de data."
+],
+[
+"Bereikbaarheid",
+"Met de auto naar de Valico della Fricca, op de weg tussen Vigolo Vattaro en Folgaria. Er stopt ook een bus bij de Fricca."
+],
+[
+"Reserveren",
+"Via de hut. Meld je dieet en stuur de meldbrief mee."
+],
+[
+"Moeilijkheid",
+"Gewone bergpaden (E). Het laatste stuk naar de Becco di Filadonna is steil en rotsig."
+],
+[
+"Onze route",
+"GPX berekend met BRouter over paden uit OpenStreetMap. Controleer de route op de kaart voor vertrek."
+]
+],
+"fotos": [],
+"bronnen": [
+[
+"Rondje Becco di Filadonna en Rifugio Casarota (Il Dolomiti)",
+"https://www.ildolomiti.it/altra-montagna/itinerari/una-montagna-cerniera-lungo-crinale-sospeso-su-tre-distinte-regioni-geografiche-e-culturali-del-trentino-che-diventa-uno-spazio-comune"
+],
+[
+"Naar Rifugio Casarota (Il Trentino dei bambini)",
+"https://www.iltrentinodeibambini.it/en/bella-escursione-al-rifugio-casarota/"
 ],
 [
 "AIC-hutten in Trentino (Girovagando in Trentino)",

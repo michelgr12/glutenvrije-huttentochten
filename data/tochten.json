@@ -247,5 +247,212 @@
 "Ga alleen bij droog weer naar de Passo Canali: het puin bovenin is glad als het nat is."
 ],
 "foto": "castrozzalago"
+},
+{
+"id": "venezia",
+"type": "standplaats",
+"n": "Standplaats Rifugio Venezia",
+"land": "Italië, Pelmo (Veneto)",
+"dagen": "3 dagen",
+"niveau": "Bergpaden, één dag EE (T3)",
+"kort": "Twee nachten aan de voet van de Pelmo, een van de meest herkenbare bergen van de Dolomieten. De keuken van Rifugio Venezia kent glutenvrij koken en het personeel volgde cursussen.",
+"s": [
+"vene"
+],
+"punten": {
+"p-staulanza": {
+"n": "Passo Staulanza",
+"h": 1766,
+"lat": 46.4207,
+"lon": 12.1045
+},
+"p-arcia": {
+"n": "Forcella Val d'Arcia",
+"h": 2476,
+"lat": 46.42848,
+"lon": 12.14502
+},
+"p-zoppe": {
+"n": "Zoppè di Cadore",
+"h": 1460,
+"lat": 46.38608,
+"lon": 12.17394
+}
+},
+"dagtochten": [
+{
+"id": "vene-aankomst",
+"n": "Van de Passo Staulanza naar de hut",
+"r": [
+"p-staulanza",
+"vene"
+],
+"soort": "heen"
+},
+{
+"id": "vene-arcia",
+"n": "Forcella Val d'Arcia, heen en terug",
+"r": [
+"vene",
+"p-arcia",
+"vene"
+],
+"t3": true
+},
+{
+"id": "vene-vertrek",
+"n": "Afdaling naar Zoppè di Cadore",
+"r": [
+"vene",
+"p-zoppe"
+],
+"soort": "terug"
+}
+],
+"tips": [
+"Rifugio Venezia biedt enkele glutenvrije gerechten. Meld je dieet bij het reserveren en vraag hoe ze kruisbesmetting voorkomen.",
+"De Forcella Val d'Arcia is steil puin: alleen bij droog weer, en draai om als er nog sneeuw ligt.",
+"Begin en eind liggen in verschillende dalen. Regel vervoer terug naar de Passo Staulanza, of loop het omgekeerd en parkeer in Zoppè."
+],
+"foto": "pelmo"
+},
+{
+"id": "lancia",
+"type": "standplaats",
+"n": "Standplaats Rifugio Vincenzo Lancia",
+"land": "Italië, Pasubio (Trentino)",
+"dagen": "3 dagen",
+"niveau": "Bergpaden, één lange dag",
+"kort": "Twee nachten op de Alpe Pozza, met een dag over het hoogplateau van de Pasubio, waar in de Eerste Wereldoorlog werd gevochten. Rifugio Lancia staat op de AIC-lijst.",
+"s": [
+"lanc"
+],
+"punten": {
+"p-giazzera": {
+"n": "Giazzera",
+"h": 1090,
+"lat": 45.85435,
+"lon": 11.09823
+},
+"p-corde": {
+"n": "Bocchetta delle Corde",
+"lat": 45.819,
+"lon": 11.14651
+},
+"p-palon": {
+"n": "Cima Palon",
+"h": 2232,
+"lat": 45.79223,
+"lon": 11.17654
+},
+"p-papa": {
+"n": "Rifugio Achille Papa",
+"h": 1928,
+"lat": 45.78396,
+"lon": 11.18592
+}
+},
+"dagtochten": [
+{
+"id": "lanc-aankomst",
+"n": "Van Giazzera naar de hut",
+"r": [
+"p-giazzera",
+"lanc"
+],
+"soort": "heen"
+},
+{
+"id": "lanc-palon",
+"n": "Over de Pasubio naar Rifugio Papa en terug",
+"r": [
+"lanc",
+"p-corde",
+[
+45.79432,
+11.17598
+],
+"p-palon",
+"p-papa",
+"lanc"
+]
+},
+{
+"id": "lanc-vertrek",
+"n": "Terug naar Giazzera",
+"r": [
+"lanc",
+"p-giazzera"
+],
+"soort": "terug"
+}
+],
+"tips": [
+"Rifugio Lancia staat op de AIC-lijst van 2023. Vraag bij het reserveren of dat nog zo is.",
+"Rifugio Papa ligt halverwege de lange dag. Glutenvrij eten daar is niet nagekeken: neem je eigen lunch mee.",
+"Op het plateau staan loopgraven en tunnels uit de Eerste Wereldoorlog. Blijf op de paden en neem een lamp mee als je een tunnel in wilt."
+],
+"foto": "pasubio"
+},
+{
+"id": "casarota",
+"type": "standplaats",
+"n": "Standplaats Rifugio Casarota",
+"land": "Italië, Vigolana (Trentino)",
+"dagen": "3 dagen",
+"niveau": "Bergpaden, kort stuk steile rots",
+"kort": "Een korte en rustige kennismaking: twee nachten in een kleine hut boven Trento, met een dag naar de hoogste top van de Vigolana. Rifugio Casarota staat op de AIC-lijst.",
+"s": [
+"casa"
+],
+"punten": {
+"p-fricca": {
+"n": "Valico della Fricca",
+"h": 1110,
+"lat": 45.94927,
+"lon": 11.20947
+},
+"p-becco": {
+"n": "Becco di Filadonna",
+"h": 2150,
+"lat": 45.96363,
+"lon": 11.19347
+}
+},
+"dagtochten": [
+{
+"id": "casa-aankomst",
+"n": "Van de Fricca naar de hut",
+"r": [
+"p-fricca",
+"casa"
+],
+"soort": "heen"
+},
+{
+"id": "casa-becco",
+"n": "Becco di Filadonna, heen en terug",
+"r": [
+"casa",
+"p-becco",
+"casa"
+]
+},
+{
+"id": "casa-vertrek",
+"n": "Terug naar de Fricca",
+"r": [
+"casa",
+"p-fricca"
+],
+"soort": "terug"
+}
+],
+"tips": [
+"Rifugio Casarota staat op de AIC-lijst van 2023. Vraag bij het reserveren of dat nog zo is.",
+"Het laatste stuk naar de Becco di Filadonna is steil en rotsig. Niet doen bij nat weer of sneeuw.",
+"Een goede tocht voor een eerste keer of met kinderen: de aankomst duurt maar anderhalf uur."
+],
+"foto": "rifugio"
 }
 ]
