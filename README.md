@@ -33,3 +33,7 @@ De foto's in `img/` komen van Unsplash (Unsplash-licentie). Per foto staan de fo
 ## Standplaatstochten
 
 Een tocht met `"type": "standplaats"` in `data/tochten.json` heeft één hut (`s`), losse punten onderweg (`punten`) en een lijst `dagtochten`. Elke dag heeft een route `r` over hut-id's, punt-id's of losse coördinaten `[lat, lon]`. `tools/gpx.py` haalt per dag een route op bij BRouter en schrijft `gpx/dagtochten/<id>.gpx`, `data/dagtochten.json` (afstand, stijgen, dalen, lijn voor de schets) en het profiel `dt-<id>` in `data/profielen.json`. De dagteksten staan in `data/verhalen.json` onder `etappes` met sleutel `dt-<id>`.
+
+## Bronnen per hut
+
+Elke hut in `data/hutten.json` heeft een lijst `b` met bronnen over glutenvrij: `s` soort (Website van de hut, Overzicht van AIC-hutten, Blog of reisgids, Toeristische informatie, Alpenvereniging, Eigen ervaring, Antwoord van de hut per e-mail), `u` link (optioneel), `w` wat er staat, `d` datum waarop het is nagekeken. De hutpagina toont ze onder "Waar komt dit vandaan?". Voeg een antwoord van een hut toe als nieuwe bron, met datum, en pas daarna zo nodig het niveau `z` aan.
