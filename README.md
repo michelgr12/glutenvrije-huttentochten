@@ -36,4 +36,4 @@ Een tocht met `"type": "standplaats"` in `data/tochten.json` heeft één hut (`s
 
 ## Bronnen per hut
 
-Elke hut in `data/hutten.json` heeft een lijst `b` met bronnen over glutenvrij: `s` soort (Website van de hut, Overzicht van AIC-hutten, Blog of reisgids, Toeristische informatie, Alpenvereniging, Eigen ervaring, Antwoord van de hut per e-mail), `u` link (optioneel), `w` wat er staat, `d` datum waarop het is nagekeken. De hutpagina toont ze onder "Waar komt dit vandaan?". Voeg een antwoord van een hut toe als nieuwe bron, met datum, en pas daarna zo nodig het niveau `z` aan.
+Elke hut in `data/hutten.json` heeft een lijst `b` met bronnen over glutenvrij: `s` soort (Website van de hut, Overzicht van AIC-hutten, Blog of reisgids, Toeristische informatie, Alpenvereniging, Coeliakievereniging (AIC), Boekingssysteem, Ervaringen van gebruikers, Eigen ervaring, Antwoord van de hut per e-mail), `u` link (optioneel), `w` wat er staat, `d` datum waarop het is nagekeken. De hutpagina toont ze onder "Waar komt dit vandaan?". Voeg een antwoord van een hut toe als nieuwe bron, met datum, en pas daarna zo nodig het niveau `z` aan.
