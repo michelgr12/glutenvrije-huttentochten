@@ -2,8 +2,8 @@
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const STAND = '26 december 2026';
-const Z = {A:'AIC of geschoold personeel', B:'Noemt glutenvrij', E:'Ervaring van wandelaars', C:'Algemeen of onzeker', X:'Beter niet'};
-const ZU = {A:'Werkt met de Italiaanse coeliakievereniging AIC of heeft geschoold personeel.', B:'De hut noemt zelf glutenvrij eten. Vooraf melden.', E:'Wandelaars met coeliakie schreven over goede ervaringen.', C:'De hut houdt in het algemeen rekening met dieet, zonder details.', X:'Bij coeliakie minder geschikt volgens de hut zelf of wandelaars.'};
+const Z = {A:'Geschoold personeel / glutenvrije keuken', B:'Noemt glutenvrij', E:'Ervaring van wandelaars', C:'Algemeen of onzeker', X:'Beter niet'};
+const ZU = {A:'De keuken is geschoold in koken zonder gluten en bereidt het apart, vaak via een coeliakievereniging zoals AIC in Italië. Er kan nog wel gewoon brood en pasta in dezelfde keuken zijn.', B:'De hut noemt zelf glutenvrij eten. Vooraf melden.', E:'Wandelaars met coeliakie schreven over goede ervaringen.', C:'De hut houdt in het algemeen rekening met dieet, zonder details.', X:'Bij coeliakie minder geschikt volgens de hut zelf of wandelaars.'};
 const uur = t => { const m = Math.round(t * 6) * 10; return m < 60 ? `${m} min` : `${Math.floor(m / 60)} u${m % 60 ? ' ' + m % 60 : ''}`; };
 const km = m => (m / 1000).toFixed(1).replace('.', ',') + ' km';
 const r10 = x => Math.round(x / 10) * 10;
@@ -246,7 +246,7 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
  $('arms').innerHTML = [['#tochten', 'Tochten', `${T.length} routes van 2 tot 11 dagen`, `${T.length}`], ['#kaart', 'Kaart', `${H.length} hutten in vijf landen`, `${H.length}`], ['#voorbereiding', 'Meldbrief', 'In het Duits, Frans, Italiaans en Engels', '4 talen'], ['#ervaringen', 'Ervaring delen', 'Help de volgende wandelaar', '']].map(([h, b, s, n]) => `<a class="arm" href="${h}"><div><b>${b}</b><br><span>${s}</span></div><span class="t">${n}</span><span class="tip" aria-hidden="true"></span></a>`).join('');
  const mx = Math.max(...Object.keys(Z).map(cnt));
  $('lv').innerHTML = Object.keys(Z).map(k => `<div><span class="badge" style="--c:var(--${k})">${dot(k)}${Z[k]}</span><span class="bar" style="--c:var(--${k});width:${cnt(k) / mx * 100}%"></span><span class="n">${cnt(k)}</span><small>${ZU[k]}</small></div>`).join('');
- $('stand').textContent = `De bronnen zijn voor het laatst nagekeken op ${STAND}. ${H.length} hutten, waarvan ${cnt('A')} met AIC of geschoold personeel en ${cnt('X')} die we afraden.`;
+ $('stand').textContent = `De bronnen zijn voor het laatst nagekeken op ${STAND}. ${H.length} hutten, waarvan ${cnt('A')} met geschoold personeel of een glutenvrije keuken en ${cnt('X')} die we afraden.`;
 
  // tochtpagina
  const showTocht = id => {
