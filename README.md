@@ -37,3 +37,7 @@ Een tocht met `"type": "standplaats"` in `data/tochten.json` heeft één hut (`s
 ## Bronnen per hut
 
 Elke hut in `data/hutten.json` heeft een lijst `b` met bronnen over glutenvrij: `s` soort (Website van de hut, Overzicht van AIC-hutten, Blog of reisgids, Toeristische informatie, Alpenvereniging, Coeliakievereniging (AIC), Boekingssysteem, Ervaringen van gebruikers, Eigen ervaring, Antwoord van de hut per e-mail), `u` link (optioneel), `w` wat er staat, `d` datum waarop het is nagekeken. De hutpagina toont ze onder "Waar komt dit vandaan?". Voeg een antwoord van een hut toe als nieuwe bron, met datum, en pas daarna zo nodig het niveau `z` aan.
+
+## Met kinderen
+
+Elke tocht in `data/tochten.json` heeft `kind`: `niv` (kinderen, oudere, niet, uitzoeken), `v` leeftijd vanaf, `k` label, `r` lijst met redenen, en de criteria `dag` (langste dag in uren, DIN-looptijd), `t` (zwaarste stuk op de SAC T-schaal), `kabels` (kabels of ladders op de hoofdroute) en `inkorten` (uitweg of kortere variant, of null). Het is een inschatting uit looptijden, hoogtemeters en routebeschrijvingen, niet zelf gelopen.

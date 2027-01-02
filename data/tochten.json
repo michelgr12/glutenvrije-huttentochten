@@ -15,7 +15,21 @@
 "Roda di Vael en Taramelli werken met AIC. Vajolet noemt glutenvrij, maar heeft geen AIC-vermelding: meld je dieet daar extra duidelijk.",
 "Begin- en eindpunt liggen in Val di Fassa, met bussen tussen de dorpen."
 ],
-"foto": "catinaccio"
+"foto": "catinaccio",
+"kind": {
+"niv": "kinderen",
+"v": 8,
+"k": "Vanaf 8 jaar",
+"r": [
+"Bergpaden tot T2.",
+"De eerste dag is ruim 3 uur, met de stoeltjeslift naar Rifugio Paolina als start.",
+"De tweede dag is zo'n 7 uur als je helemaal loopt, omdat de route door het dal gaat: neem met kinderen de shuttlebus door Val Monzoni, dan blijft er een korte klim over."
+],
+"dag": 7.0,
+"t": "T2",
+"kabels": false,
+"inkorten": "Shuttlebus Val Monzoni, stoeltjeslift naar Paolina"
+}
 },
 {
 "id": "tmb-west",
@@ -34,7 +48,20 @@
 "Refuge de Miage ligt op twintig minuten van Auberge du Truc en is een goed alternatief voor de eerste nacht.",
 "Alle drie bieden volgens wandelaars glutenvrij brood of crackers bij het ontbijt."
 ],
-"foto": "tmbfr"
+"foto": "tmbfr",
+"kind": {
+"niv": "oudere",
+"v": 10,
+"k": "Vanaf 10 jaar",
+"r": [
+"Dagen van 3,5 tot 4 uur, met steeds zo'n 500 tot 700 meter klimmen en dalen.",
+"Twee gezinnen met kinderen met coeliakie liepen deze hutten in 2025."
+],
+"dag": 4.0,
+"t": "T2",
+"kabels": false,
+"inkorten": "Bus bij Notre-Dame de la Gorge, kabelbaan Le Signal"
+}
 },
 {
 "id": "tmb-italie",
@@ -56,7 +83,20 @@
 "Rifugio Elena heeft volgens wandelaars niets glutenvrij bij het ontbijt: neem voor de laatste ochtend zelf iets mee.",
 "Courmayeur is het makkelijkste begin- en eindpunt, met bussen naar Val Veny en Val Ferret."
 ],
-"foto": "courmayeur"
+"foto": "courmayeur",
+"kind": {
+"niv": "oudere",
+"v": 10,
+"k": "Vanaf 10 jaar",
+"r": [
+"Dagen van 2 tot 5 uur over brede paden, met bussen in Val Veny en Val Ferret als uitweg.",
+"Twee gezinnen met kinderen met coeliakie liepen deze hutten in 2025."
+],
+"dag": 5.0,
+"t": "T2",
+"kabels": false,
+"inkorten": "Bussen in Val Veny en Val Ferret"
+}
 },
 {
 "id": "tmb-noord",
@@ -77,7 +117,21 @@
 "Bij Le Peuty zeggen wandelaars: blijf de keuken aan je dieet herinneren.",
 "Refuge du Lac Blanc ligt vlak bij La Flégère, maar vroeg gasten zelf glutenvrij brood mee te nemen."
 ],
-"foto": "champex"
+"foto": "champex",
+"kind": {
+"niv": "oudere",
+"v": 12,
+"k": "Vanaf 12 jaar",
+"r": [
+"De eerste dag is zo'n 7,5 uur met ruim 1.000 meter klimmen, over de Fenêtre d'Arpette (steenblokken, soms sneeuw tot in juli).",
+"De route via Bovine is makkelijker.",
+"Twee gezinnen met kinderen liepen deze hutten in 2025."
+],
+"dag": 7.5,
+"t": "T3",
+"kabels": false,
+"inkorten": "Route via Bovine in plaats van de Fenêtre d'Arpette; kabelbaan La Flégère"
+}
 },
 {
 "id": "vanoise",
@@ -95,7 +149,20 @@
 "Alle drie vragen om melding bij de boeking. Prariond rekende in 2026 € 3 toeslag voor een glutenvrij diner.",
 "De etappes zijn 15 tot 18 km met ongeveer 1.000 m stijgen."
 ],
-"foto": "chaletclou"
+"foto": "chaletclou",
+"kind": {
+"niv": "oudere",
+"v": 12,
+"k": "Vanaf 12 jaar",
+"r": [
+"Lange dagen van 6 tot 7,5 uur, hoog (rond 2.500 meter) en afgelegen, zonder liften of bussen onderweg.",
+"Alleen voor kinderen met bergervaring."
+],
+"dag": 7.5,
+"t": "T2",
+"kabels": false,
+"inkorten": null
+}
 },
 {
 "id": "brenta",
@@ -113,7 +180,20 @@
 "Beide etappes volgen een veeleisend bergpad (T3). Alleen voor wie trittvast is.",
 "Bij Solander is overnachten niet zeker: vraag het na."
 ],
-"foto": "brenta"
+"foto": "brenta",
+"kind": {
+"niv": "niet",
+"v": 14,
+"k": "Niet voor jonge kinderen",
+"r": [
+"Twee dagen van ruim 6 uur over paden tot T3, met kabels en ladders tussen Tuckett en Agostini.",
+"Pas voor tieners met klim- of klettersteigervaring."
+],
+"dag": 6.5,
+"t": "T3",
+"kabels": true,
+"inkorten": "Kabelbaan bij Solander; tussen Tuckett en Agostini geen uitweg"
+}
 },
 {
 "id": "lagorai",
@@ -129,7 +209,20 @@
 "tips": [
 "De etappe naar Cima d'Asta heeft ruim 1.300 m stijgen."
 ],
-"foto": "castrozza"
+"foto": "castrozza",
+"kind": {
+"niv": "oudere",
+"v": 12,
+"k": "Vanaf 12 jaar",
+"r": [
+"Eén dag van zo'n 7,5 uur met meer dan 1.300 meter klimmen, in een stille keten zonder liften of uitwegen.",
+"Alleen voor kinderen met bergervaring."
+],
+"dag": 7.5,
+"t": "T2",
+"kabels": false,
+"inkorten": null
+}
 },
 {
 "id": "tmb",
@@ -165,7 +258,20 @@
 "Refuge du Lac Blanc vroeg gasten zelf glutenvrij brood mee te nemen. Die staat bij ons op beter niet."
 ],
 "deel": "tmb",
-"foto": "aosta"
+"foto": "aosta",
+"kind": {
+"niv": "oudere",
+"v": 12,
+"k": "Vanaf 12 jaar",
+"r": [
+"Tien tot elf dagen achter elkaar, met dagen tot 7,5 uur en de Fenêtre d'Arpette of de ladders bij de Tête aux Vents (beide met omweg).",
+"Twee gezinnen met kinderen met coeliakie liepen de ronde in 2025, maar de duur vraagt veel."
+],
+"dag": 7.5,
+"t": "T3",
+"kabels": true,
+"inkorten": "Bussen en kabelbanen op veel plekken; omwegen voor Arpette en Tête aux Vents"
+}
 },
 {
 "id": "treviso",
@@ -246,7 +352,20 @@
 "Neem voor de dagtochten zelf een glutenvrije lunch mee, of vraag de hut of ze een lunchpakket kunnen maken.",
 "Ga alleen bij droog weer naar de Passo Canali: het puin bovenin is glad als het nat is."
 ],
-"foto": "castrozzalago"
+"foto": "castrozzalago",
+"kind": {
+"niv": "kinderen",
+"v": 8,
+"k": "Vanaf 8 jaar",
+"r": [
+"Aankomst en afdaling zijn korte, gewone bergpaden (rond 2 uur), Forcella d'Oltro is 3,5 uur heen en terug.",
+"De Passo Canali (5,5 uur, steil puin) pas vanaf een jaar of 12."
+],
+"dag": 5.5,
+"t": "T3",
+"kabels": false,
+"inkorten": "Dagtochten zijn los te kiezen; de T3-dag kun je overslaan"
+}
 },
 {
 "id": "venezia",
@@ -314,7 +433,20 @@
 "De Forcella Val d'Arcia is steil puin: alleen bij droog weer, en draai om als er nog sneeuw ligt.",
 "Begin en eind liggen in verschillende dalen. Regel vervoer terug naar de Passo Staulanza, of loop het omgekeerd en parkeer in Zoppè."
 ],
-"foto": "pelmo"
+"foto": "pelmo",
+"kind": {
+"niv": "kinderen",
+"v": 8,
+"k": "Vanaf 8 jaar",
+"r": [
+"Aankomst en afdaling zijn gewone bergpaden van hooguit 2,5 uur.",
+"De dag naar de Forcella Val d'Arcia is steil los puin: pas vanaf een jaar of 12, of blijf die dag rond de hut."
+],
+"dag": 3.5,
+"t": "T3",
+"kabels": false,
+"inkorten": "De T3-dag kun je overslaan en rond de hut blijven"
+}
 },
 {
 "id": "lancia",
@@ -392,7 +524,20 @@
 "Rifugio Papa ligt halverwege de lange dag. Glutenvrij eten daar is niet nagekeken: neem je eigen lunch mee.",
 "Op het plateau staan loopgraven en tunnels uit de Eerste Wereldoorlog. Blijf op de paden en neem een lamp mee als je een tunnel in wilt."
 ],
-"foto": "pasubio"
+"foto": "pasubio",
+"kind": {
+"niv": "oudere",
+"v": 10,
+"k": "Vanaf 10 jaar",
+"r": [
+"De aankomst is 3,5 uur met bijna 800 meter klimmen.",
+"De rondtocht over de Pasubio duurt ruim 6,5 uur: met kinderen kies je een kortere lus vanaf de hut."
+],
+"dag": 6.5,
+"t": "T2",
+"kabels": false,
+"inkorten": "Kortere lus vanaf de hut in plaats van de hele Pasubio"
+}
 },
 {
 "id": "casarota",
@@ -453,6 +598,20 @@
 "Het laatste stuk naar de Becco di Filadonna is steil en rotsig. Niet doen bij nat weer of sneeuw.",
 "Een goede tocht voor een eerste keer of met kinderen: de aankomst duurt maar anderhalf uur."
 ],
-"foto": "rifugio"
+"foto": "rifugio",
+"kind": {
+"niv": "kinderen",
+"v": 6,
+"k": "Vanaf 6 jaar",
+"r": [
+"De aankomst is anderhalf uur over een gewoon bergpad, de terugweg ruim een uur.",
+"Het laatste stuk naar de Becco di Filadonna is steil en rotsig: met jonge kinderen sla je dat over of draai je eerder om.",
+"Ook de bus stopt bij het beginpunt."
+],
+"dag": 3.5,
+"t": "T2",
+"kabels": false,
+"inkorten": "Top overslaan of eerder omdraaien; bus bij de Fricca"
+}
 }
 ]
