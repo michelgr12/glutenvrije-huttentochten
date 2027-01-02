@@ -94,8 +94,20 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
  // foto's van Unsplash, met naam van de fotograaf en link naar de foto
  const UTM = '?utm_source=glutenvrije_huttentochten&utm_medium=referral';
  const img = (k, small, eager) => { const f = F[k]; return f ? `<img class="bg" src="img/${k}${small ? '-k' : ''}.jpg" alt="${esc(f.o)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : ''; };
- const cred = k => { const f = F[k]; return f ? `<span class="cr">${esc(f.o)}. Foto: <a href="https://unsplash.com/@${f.a}${UTM}" target="_blank" rel="noopener">${esc(f.n)}</a> / <a href="https://unsplash.com/photos/${f.p}${UTM}" target="_blank" rel="noopener">Unsplash</a></span>` : ''; };
- document.querySelectorAll('[data-foto]').forEach(e => { e.insertAdjacentHTML('afterbegin', img(e.dataset.foto, e.dataset.klein, e.classList.contains('hero'))); e.insertAdjacentHTML('beforeend', cred(e.dataset.foto)); });
+ const cred = (k, place = true) => { const f = F[k]; return f ? `<span class="cr">${place ? esc(f.o) + '. ' : ''}Foto: <a href="https://unsplash.com/@${f.a}${UTM}" target="_blank" rel="noopener">${esc(f.n)}</a> / <a href="https://unsplash.com/photos/${f.p}${UTM}" target="_blank" rel="noopener">Unsplash</a></span>` : ''; };
+ document.querySelectorAll('[data-foto]').forEach(e => { e.insertAdjacentHTML('afterbegin', img(e.dataset.foto, e.dataset.klein, e.classList.contains('hero'))); (e.querySelector('[data-cr]') || e).insertAdjacentHTML('beforeend', cred(e.dataset.foto)); });
+ // polaroid met plaats en fotograaf
+ const pol = (k, cap, r = 0, ar = '4/3') => F[k] ? `<figure class="pol" style="--r:${r}deg;--ar:${ar}"><img src="img/${k}-k.jpg" alt="${esc(F[k].o)}" loading="lazy" decoding="async"><figcaption><b>${esc(cap || F[k].o)}</b>${cred(k, false)}</figcaption></figure>` : '';
+ document.querySelectorAll('[data-pol]').forEach(e => { e.innerHTML = e.dataset.pol.split(',').map(x => { const [k, c, r] = x.split(':'); return pol(k, c, +r); }).join(''); });
+ const svgI = {route: '<path d="M6 19c0-3 3-4 6-4s6-1 6-4-3-4-6-4"/><circle cx="6" cy="19" r="2"/><circle cx="12" cy="7" r="2"/>', kaart: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>', brief: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', praat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>', pijl: '<path d="M5 12h14M13 6l6 6-6 6"/>'};
+ const icon = (n, s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgI[n]}</svg>`;
+ const hs = (c, s = 16, st = 'var(--card)') => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10 L10 2.5 L18 10 L16 10 L16 18 L4 18 L4 10 Z" fill="${c}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+ const chip = (z, c) => `<span class="chip" style="--c:${c || `var(--${z})`}">${hs(c || `var(--${z})`)}${Z[z]}</span>`;
+ // kinderlabel
+ const KN = {kinderen: ['--kj', 'Met kinderen'], oudere: ['--ko', 'Met oudere kinderen'], niet: ['--kn', 'Niet met kinderen'], uitzoeken: ['--kn', 'Kinderen: nog uitzoeken']};
+ const kidI = s => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="8" cy="4.5" r="2.5"/><path d="M5 9h6l1 7h-2l-.6 6H6.6L6 16H4z"/><circle cx="17" cy="9.5" r="2"/><path d="M14.6 13h4.8l.8 5h-1.6l-.5 4h-2.2l-.5-4H14z"/></svg>`;
+ const kidAge = k => k.niv === 'uitzoeken' ? '' : k.niv === 'niet' ? `pas vanaf ${k.v} jaar` : `vanaf ${k.v} jaar`;
+ const kidPill = (t, big) => { const k = t.kind; if (!k) return ''; const [c, l] = KN[k.niv]; return `<span class="kid${big ? ' big' : ''}${k.niv === 'uitzoeken' ? ' open' : ''}" style="--k:var(${c});--kk:var(${c}2,var(${c}))">${kidI(big ? 20 : 16)}${l}${kidAge(k) ? ` <i>· ${kidAge(k)}</i>` : ''}</span>`; };
  $('fotos').innerHTML = Object.entries(F).map(([k, f]) => `<li>${esc(f.o)}: <a href="https://unsplash.com/photos/${f.p}${UTM}" target="_blank" rel="noopener">foto</a> van <a href="https://unsplash.com/@${f.a}${UTM}" target="_blank" rel="noopener">${esc(f.n)}</a></li>`).join('');
 
  // hoogteprofiel: hutten op hun hoogte, ertussen een geschatte top (hoogte + meters stijgen)
@@ -156,32 +168,31 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
  const house = (x, y, s, fill) => `<path d="M${x - s} ${y + s * .2}L${x} ${y - s}L${x + s} ${y + s * .2}V${y + s * 1.1}H${x - s}Z" fill="${fill}" stroke="#fff" stroke-width="${s > 7 ? 2.5 : 1.8}" stroke-linejoin="round"/>`;
  let profN = 0;
  const drawProf = (svg, t, mode) => {
-  const W = svg.clientWidth || 600, big = mode === 'big', Hh = big ? (W < 600 ? 240 : 300) : 96;
+  const W = svg.clientWidth || 600, big = mode === 'big', Hh = big ? (W < 600 ? 260 : 320) : 44;
   svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('height', Hh);
   const {segs, len} = profPts(t), all = segs.flat();
-  const lo = Math.min(...all.map(p => p.y)) - (big ? 350 : 500), hi = Math.max(...all.map(p => p.y)) + (big ? 60 : 80);
-  const padL = big ? 14 : 10, padR = big ? 62 : 10, top = big ? 64 : 14, bot = big ? 40 : 0;
+  const lo = Math.min(...all.map(p => p.y)) - (big ? 350 : 120), hi = Math.max(...all.map(p => p.y)) + (big ? 60 : 60);
+  const padL = big ? 14 : 2, padR = big ? 62 : 2, top = big ? 64 : 4, bot = big ? 40 : 0;
   const X = x => padL + x / len * (W - padL - padR), Y = y => top + (1 - (y - lo) / (hi - lo)) * (Hh - top - bot);
   const id = 'pf' + (++profN), base = Hh - bot;
-  const txt = (x, y, s, a, w, c, sz) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" fill="${c}" stroke="rgba(9,28,42,.75)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
-  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${big ? .42 : .55}"/><stop offset=".6" stop-color="#fff" stop-opacity="${big ? .12 : .2}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  const txt = (x, y, s, a, w, c, sz) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-size="${sz}" font-weight="${w}" font-family="Roboto Condensed, Arial Narrow, sans-serif" fill="${c}" stroke="var(--card)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
+  let g = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--pl)" stop-opacity=".16"/><stop offset="1" stop-color="var(--pl)" stop-opacity=".1"/></linearGradient></defs>`;
   if (big) {
-   for (let a = Math.ceil(lo / 500) * 500; a < hi; a += 500) { const y = Y(a); if (y > base - 6 || y < top - 20) continue; g += `<line x1="${padL}" x2="${W - padR + 8}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 5"/><text x="${W - 2}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="rgba(255,255,255,.65)" font-size="12">${nf(a)} m</text>`; }
-   g += `<line x1="${padL}" x2="${W - padR + 8}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.35)"/>`;
+   for (let a = Math.ceil(lo / 500) * 500; a < hi; a += 500) { const y = Y(a); if (y > base - 6 || y < top - 20) continue; g += `<line x1="${padL}" x2="${W - padR + 8}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${W - 2}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--mut)" font-size="12" font-family="Roboto Condensed, sans-serif">${nf(a)} m</text>`; }
+   g += `<line x1="${padL}" x2="${W - padR + 8}" y1="${base}" y2="${base}" stroke="var(--line)" stroke-width="2"/>`;
   }
   const S = segs.filter(s => s.length).map(s => s.map(p => ({...p, X: X(p.x), Y: Y(p.y)})));
   // verbindingen over gaten
-  for (let i = 0; i < S.length - 1; i++) { const a = S[i][S[i].length - 1], b = S[i + 1][0]; g += `<path d="M${a.X.toFixed(1)} ${a.Y.toFixed(1)}L${b.X.toFixed(1)} ${b.Y.toFixed(1)}" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>`; if (big && b.X - a.X > 70) g += txt((a.X + b.X) / 2, Math.max(a.Y, b.Y) + 24, 'geen hut uit de lijst', 'middle', 600, 'rgba(255,255,255,.8)', 12); }
+  for (let i = 0; i < S.length - 1; i++) { const a = S[i][S[i].length - 1], b = S[i + 1][0]; g += `<path d="M${a.X.toFixed(1)} ${a.Y.toFixed(1)}L${b.X.toFixed(1)} ${b.Y.toFixed(1)}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>`; if (big && b.X - a.X > 70) g += txt((a.X + b.X) / 2, Math.max(a.Y, b.Y) + 24, 'geen hut uit de lijst', 'middle', 700, 'var(--mut)', 13); }
   for (const s of S) {
    const d = mono(s);
    g += `<path d="${d}L${s[s.length - 1].X.toFixed(1)} ${Hh}L${s[0].X.toFixed(1)} ${Hh}Z" fill="url(#${id})"/>`;
-   if (big) g += `<path d="${d}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
-   g += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${big ? 3 : 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      g += `<path d="${d}" fill="none" stroke="${big ? 'var(--ink)' : 'var(--pl)'}" stroke-width="${big ? 2.5 : 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   const huts = S.flat().filter(p => p.hut), many = huts.filter(p => !p.nolab).length > 6 || W < 600;
   const boxes = [], free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   const span = (x, a, w) => a === 'start' ? [x, x + w] : a === 'end' ? [x - w, x] : [x - w / 2, x + w / 2];
-  if (big) huts.forEach(p => { g += `<line x1="${p.X.toFixed(1)}" x2="${p.X.toFixed(1)}" y1="${(p.Y + 10).toFixed(1)}" y2="${base}" stroke="rgba(255,255,255,.45)" stroke-dasharray="1 4" stroke-linecap="round" stroke-width="2"/>`; });
+  if (big) huts.forEach(p => { g += `<line x1="${p.X.toFixed(1)}" x2="${p.X.toFixed(1)}" y1="${(p.Y + 10).toFixed(1)}" y2="${base}" stroke="var(--line)" stroke-width="1.5"/>`; });
   // namen van de hutten: boven het huisje, of eronder als er geen plek is
   if (big) huts.forEach((p, i) => {
    if (p.nolab || (many && p.hut.pt)) return;
@@ -190,8 +201,8 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
    const up = [x0 - 4, p.Y - 50, x1 + 4, p.Y - 12], dn = [x0 - 4, p.Y + 14, x1 + 4, p.Y + 52];
    const b = free(up) || !free(dn) ? up : dn, y = b === up ? p.Y - 34 : p.Y + 30;
    boxes.push(b, [p.X - 10, p.Y - 12, p.X + 10, p.Y + 10]);
-   g += txt(x, y, esc(name), a, 800, '#fff', many ? 14 : 15);
-   if (!many && p.hut.h) g += txt(x, y + 16, nf(p.hut.h) + ' m', a, 400, 'rgba(255,255,255,.8)', 12);
+   g += txt(x, y, esc(name), a, 700, 'var(--ink)', many ? 14 : 15);
+   if (!many && p.hut.h) g += txt(x, y + 16, nf(p.hut.h) + ' m', a, 500, 'var(--mut)', 13);
   });
   if (big) {
    // dagen langs de onderrand, toppen met geschatte hoogte
@@ -200,15 +211,15 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
     if (!p.hut || !p.leg) return; dag++;
     const nx = s.slice(i + 1).find(q => q.hut); if (!nx) return;
     const mid = (p.X + nx.X) / 2, w = nx.X - p.X;
-    if (w > 64) g += txt(mid, base + 17, t.gaps ? uur(p.leg.t) : `Dag ${dag}`, 'middle', 800, '#fff', 13) + (w > 110 && !t.gaps ? txt(mid, base + 33, uur(p.leg.t), 'middle', 400, 'rgba(255,255,255,.75)', 12) : '');
+    if (w > 64) g += txt(mid, base + 17, t.gaps ? uur(p.leg.t) : `Dag ${dag}`, 'middle', 700, 'var(--ink)', 14) + (w > 110 && !t.gaps ? txt(mid, base + 33, uur(p.leg.t), 'middle', 500, 'var(--mut)', 13) : '');
     const pk = s.slice(i + 1, s.indexOf(nx)).find(q => q.peak);
     if (!pk) return;
     const lab = pk.real && w > 70, pb = lab ? [pk.X - 30, pk.Y - 32, pk.X + 30, pk.Y - 4] : [pk.X - 8, pk.Y - 16, pk.X + 8, pk.Y - 4];
     if (!free(pb)) return; boxes.push(pb);
-    g += `<path d="M${pk.X.toFixed(1)} ${(pk.Y - 13).toFixed(1)}l5 8h-10z" fill="#fff"/>` + (lab ? txt(pk.X, pk.Y - 18, nf(r10(pk.y)) + ' m', 'middle', 600, 'rgba(255,255,255,.9)', 12) : '');
+    g += `<path d="M${pk.X.toFixed(1)} ${(pk.Y - 13).toFixed(1)}l5 8h-10z" fill="var(--ink)"/>` + (lab ? txt(pk.X, pk.Y - 18, nf(r10(pk.y)) + ' m', 'middle', 600, 'var(--ink)', 13) : '');
    }));
   }
-  huts.forEach(p => { g += p.hut.pt ? `<circle cx="${p.X.toFixed(1)}" cy="${(p.Y - 1).toFixed(1)}" r="${big ? 5 : 3.5}" fill="#fff" stroke="rgba(9,28,42,.6)" stroke-width="2"/>` : house(p.X, p.Y - (big ? 3 : 2), big ? 9 : 5.5, `var(--${p.hut.z})`); });
+  if (big) huts.forEach(p => { g += p.hut.pt ? `<circle cx="${p.X.toFixed(1)}" cy="${(p.Y - 1).toFixed(1)}" r="${big ? 5 : 3.5}" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>` : house(p.X, p.Y - (big ? 3 : 2), big ? 9 : 5.5, `var(--${p.hut.z})`); });
   svg.innerHTML = g;
  };
  const profObs = new ResizeObserver(es => { for (const e of es) { const s = e.target, t = T.find(x => x.id === s.dataset.t); if (t) drawProf(s, t, s.dataset.mode); } });
@@ -236,46 +247,70 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   const lab = (h, i) => { const q = [h.lat, h.lon], x = X(q), y = Y(q); return h.pt ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${(x > w * .62 ? x - 9 : x + 9).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${x > w * .62 ? 'end' : 'start'}" font-size="12" fill="var(--ink)">${esc(h.n)}</text>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="var(--${h.z})" stroke="var(--bg)" stroke-width="2"/><text x="${(x > w * .62 ? x - 13 : x + 13).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${x > w * .62 ? 'end' : 'start'}" font-size="13" font-weight="800" fill="var(--ink)">${esc(h.n)}</text>`; };
   return `<svg viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Schets van de dagtochten rond ${esc(by[t.s[0]].n)}, noorden boven">${lines}${pts.filter(h => h.pt).map(lab).join('')}${pts.filter(h => !h.pt).map(lab).join('')}<text x="${w - 12}" y="22" text-anchor="end" font-size="13" fill="var(--mut)">N ↑</text></svg>`;
  };
- const card = t => `<a class="card" href="#tocht-${t.id}"><div class="pic">${img(t.foto, true)}<span class="d">${esc(t.dagen)}</span><svg data-t="${t.id}" data-mode="small" aria-hidden="true"></svg></div><div class="bd"><h3>${esc(t.n)}</h3><span class="meta">${esc(t.land)}</span><span>${esc(t.kort)}</span><div class="chips"><span>${t.dt ? 'standplaats' : t.huts.length + ' hutten'}</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span>${t.kind ? `<span class="kid">${esc(t.kind.k)}</span>` : ''}</div></div></a>`;
+ const card = t => `<article class="card"><div class="pic">${img(t.foto, true)}<span class="d">${esc(t.dagen)}</span></div><div class="bd"><svg class="mini" data-t="${t.id}" data-mode="small" aria-hidden="true"></svg><h3><a class="cl" href="#tocht-${t.id}">${esc(t.n)}</a></h3><span class="meta">${esc(t.land)}<span class="hz">${t.huts.map(i => hs(`var(--${by[i].z})`, 15)).join('')}</span></span>${kidPill(t)}<p>${esc(t.kort)}</p><p class="st"><span>${t.dt ? 'standplaats' : t.huts.length + ' hutten'}</span><span>${km(t.km)}</span><span>${nf(r10(t.up))} m stijgen</span></p>${cred(t.foto, false)}</div></article>`;
  $('cards').innerHTML = T.map(card).join('');
- $('cards-home').innerHTML = T.filter(t => ['rosengarten', 'tmb-west', 'vanoise'].includes(t.id)).map(card).join('');
+ $('cards-home').innerHTML = ['rosengarten', 'brenta', 'treviso'].map(i => T.find(t => t.id === i)).filter(Boolean).map(card).join('');
  mountProfiles(document);
+ // bergkam uit het hoogteprofiel van een tocht, als overgang tussen vlakken
+ const ridge = (tid, fill = 'var(--bg)', h = 90) => { const t = T.find(x => x.id === tid) || T[0], {segs, len} = profPts(t), P = segs.flat().sort((a, b) => a.x - b.x);
+  const lo = Math.min(...P.map(q => q.y)) - 200, hi = Math.max(...P.map(q => q.y)) + 50;
+  return `<svg class="ridge" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none" style="height:${h}px"><path d="M0 100 ${P.filter((q, i) => i % 2 === 0).map(q => `L${(q.x / len * 1000).toFixed(1)} ${((hi - q.y) / (hi - lo) * 100).toFixed(1)}`).join(' ')} L1000 100 Z" fill="${fill}"/></svg>`; };
+ const RB = ['tmb', 'lagorai', 'vanoise', 'brenta', 'tmb-noord']; let rb = 0;
+ document.querySelectorAll('[data-ridge]').forEach(e => { const tid = e.dataset.ridge === '1' ? RB[rb++ % RB.length] : e.dataset.ridge, fill = e.dataset.fill === 'pine' ? 'var(--pine)' : 'var(--bg)', h = +e.dataset.h || 90;
+  if (e.matches('.hero,.ban,.hh')) e.insertAdjacentHTML('beforeend', ridge(tid, fill, h)); else e.innerHTML = ridge(tid, fill, h); });
 
  // start
  const cnt = k => H.filter(h => h.z === k).length;
- $('arms').innerHTML = [['#tochten', 'Tochten', `${T.length} routes van 2 tot 11 dagen`, `${T.length}`], ['#kaart', 'Kaart', `${H.length} hutten in vijf landen`, `${H.length}`], ['#voorbereiding', 'Meldbrief', 'In het Duits, Frans, Italiaans en Engels', '4 talen'], ['#ervaringen', 'Ervaring delen', 'Help de volgende wandelaar', '']].map(([h, b, s, n]) => `<a class="arm" href="${h}"><div><b>${b}</b><br><span>${s}</span></div><span class="t">${n}</span><span class="tip" aria-hidden="true"></span></a>`).join('');
- const mx = Math.max(...Object.keys(Z).map(cnt));
- $('lv').innerHTML = Object.keys(Z).map(k => `<div><span class="badge" style="--c:var(--${k})">${dot(k)}${Z[k]}</span><span class="bar" style="--c:var(--${k});width:${cnt(k) / mx * 100}%"></span><span class="n">${cnt(k)}</span><small>${ZU[k]}</small></div>`).join('');
+ $('arms').innerHTML = [['#tochten', 'Tochten', `${T.length} routes van 2 tot 11 dagen`, `${T.length}`, 'route'], ['#kaart', 'Kaart', `${H.length} hutten in vijf landen`, `${H.length}`, 'kaart'], ['#voorbereiding', 'Meldbrief', 'Je dieet uitgelegd in het Duits, Frans, Italiaans en Engels', '4 talen', 'brief'], ['#ervaringen', 'Ervaring delen', 'Help de volgende wandelaar met wat jij at', '', 'praat']].map(([h, b, s, n, ic]) => `<a class="enamel" href="${h}"><span class="r">${icon(ic, 30)}<span class="n">${n}</span></span><b>${b}</b><span class="s">${s}</span></a>`).join('');
+ $('h-lab').textContent = `De Alpen · ${H.length} hutten · ${T.length} tochten`; $('alle-t').firstChild.textContent = `Alle ${T.length} tochten `;
+ $('lv').innerHTML = Object.keys(Z).map(k => `<div class="tile"><div class="hs" style="--c:var(--${k}2)"><b>${cnt(k)}</b><span>${cnt(k) === 1 ? 'hut' : 'hutten'}</span></div><b>${Z[k]}</b><span>${ZU[k]}</span></div>`).join('');
  $('stand').textContent = `De bronnen zijn voor het laatst nagekeken op ${STAND}. ${H.length} hutten, waarvan ${cnt('A')} met geschoold personeel of gescheiden bereiding en ${cnt('X')} die we afraden.`;
 
  // tochtpagina
  const showTocht = id => {
   const t = T.find(x => x.id === id); if (!t) return go('tochten');
-  const legTxt = (l, dag) => l.gap ? `<b>Geen hut uit de lijst.</b> ${esc(l.gap)}` : `<span>${t.gaps ? 'Naar' : `<b>Dag ${dag}</b> naar`} ${esc(by[l.to].n)}</span><span class="t">${uur(l.t)}</span><span>${km(l.m)} • ${r10(l.up)} m op • ${r10(l.dn)} m af${l.t3 ? ' • <b>T3</b>' : ''}</span><span class="lk"><a href="${esc(komoot([l.from, l.to], 13))}" target="_blank" rel="noopener">Komoot</a> <a href="gpx/etappes/${l.from}-${l.to}.gpx" download>GPX</a></span>`;
+  const gpxK = (g, k) => `<div class="cta"><a class="btn sm" href="${g}" download>GPX</a><a class="btn sm" href="${esc(k)}" target="_blank" rel="noopener">Komoot</a></div>`;
+  const sign = (d, tm, sub) => `<div class="sign"><span>${esc(d)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="t">${tm}</span></div>`;
+  const nums = l => `<p class="nums"><span>${km(l.m)}</span><span>${nf(r10(l.up))} m op</span><span>${nf(r10(l.dn))} m af</span>${l.t3 ? `<span>${t.dt ? 'EE (T3)' : 'T3'}</span>` : ''}</p>`;
+  const hutBlk = (h, no) => `<div class="day"><div class="no"><div style="--c:var(--${h.z}2)"><span>${no[0]}</span><b>${no[1]}</b></div></div><div class="hut"><div class="hr"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3>${h.h ? `<span class="alt">${nf(h.h)} m</span>` : ''}</div><span class="wh">${esc(h.w)}</span>${chip(h.z)}<p>${esc(h.t)}</p></div></div>`;
+  const rail = '<div class="rail" aria-hidden="true"><i></i></div>';
   let dag = 1;
-  const hutBlk = (h, no) => `<div class="day"><div class="no">${no}</div><div class="hut" style="--c:var(--${h.z})"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3><span class="alt">${h.h ? nf(h.h) + ' m • ' : ''}${esc(h.w)}</span><br><span class="badge" style="--c:var(--${h.z});margin-top:8px">${dot(h.z)}${Z[h.z]}</span><p>${esc(h.t)}</p></div></div>`;
   // haltes voor Komoot: zonder losse coördinaten, heen-en-terug alleen tot het keerpunt
   const dtStops = d => { const r = d.r.filter(x => typeof x === 'string'); return r.length > 2 && r[0] === r[r.length - 1] ? r.slice(0, -1) : r; };
-  const dtWalk = (d, i) => `<div class="walk"><span class="rail"></span><div><div class="sg"><span><b>Dag ${i + 1}</b> ${esc(d.n)}</span><span class="t">${uur(d.t)}</span><span>${km(d.m)} • ${r10(d.up)} m op • ${r10(d.dn)} m af${d.t3 ? ' • <b>EE (T3)</b>' : ''}</span><span class="lk"><a href="${esc(komoot(dtStops(d), 13))}" target="_blank" rel="noopener">Komoot</a> <a href="gpx/dagtochten/${d.id}.gpx" download>GPX</a></span></div>${V.etappes['dt-' + d.id] ? `<p class="ver">${esc(V.etappes['dt-' + d.id])}</p>` : ''}</div></div>`;
+  const dtDest = d => { const r = d.r.filter(x => typeof x === 'string'); return by[d.soort === 'heen' ? r[r.length - 1] : r.length > 2 && r[0] === r[r.length - 1] ? r[Math.floor(r.length / 2)] : r[r.length - 1]].n; };
+  const dtWalk = (d, i) => `<div class="walk">${rail}<div class="bd"><div class="dr"><b>Dag ${i + 1}</b>${sign(dtDest(d), uur(d.t))}</div><span class="wh" style="font:500 15px var(--ui);color:var(--mut)">${esc(d.n)}</span>${nums(d)}${V.etappes['dt-' + d.id] ? `<p class="ver">${esc(V.etappes['dt-' + d.id])}</p>` : ''}${gpxK(`gpx/dagtochten/${d.id}.gpx`, komoot(dtStops(d), 13))}</div></div>`;
   const days = t.dt ? (() => { const n = t.dt.length - 1, hv = t.dt.findIndex(d => d.soort === 'heen');
-   return t.dt.map((d, i) => dtWalk(d, i) + (i === hv ? hutBlk(by[t.s[0]], `nachten<b>1-${n}</b>`) : '')).join(''); })() : t.items.map((it, i) => { const h = by[it.id];
-   const hut = `<div class="day"><div class="no">nacht<b>${i + 1}</b></div><div class="hut" style="--c:var(--${h.z})"><h3><a href="#hut-${h.id}">${esc(h.n)}</a></h3><span class="alt">${h.h ? nf(h.h) + ' m • ' : ''}${esc(h.w)}</span><br><span class="badge" style="--c:var(--${h.z});margin-top:8px">${dot(h.z)}${Z[h.z]}</span><p>${esc(h.t)}</p></div></div>`;
-   const vt = it.after && !it.after.gap ? V.etappes[`${it.after.from}-${it.after.to}`] : '';
-   const w = it.after ? `<div class="walk${it.after.gap ? ' gap' : ''}"><span class="rail"></span><div><div class="sg">${legTxt(it.after, ++dag)}</div>${vt ? `<p class="ver">${esc(vt)}</p>` : ''}</div></div>` : '';
-   return hut + w; }).join('');
+   return t.dt.map((d, i) => dtWalk(d, i) + (i === hv ? hutBlk(by[t.s[0]], [n > 1 ? 'Nachten' : 'Nacht', n > 1 ? `1-${n}` : '1']) : '')).join(''); })() : t.items.map((it, i) => { const h = by[it.id], l = it.after;
+   const hut = hutBlk(h, ['Nacht', i + 1]);
+   if (!l) return hut;
+   if (l.gap) return hut + `<div class="walk gap">${rail}<div class="bd"><p><b>Geen hut uit de lijst.</b> ${esc(l.gap)}</p></div></div>`;
+   const vt = V.etappes[`${l.from}-${l.to}`]; ++dag;
+   return hut + `<div class="walk">${rail}<div class="bd"><div class="dr">${t.gaps ? '' : `<b>Dag ${dag}</b>`}${sign(by[l.to].n, uur(l.t))}</div>${nums(l)}${vt ? `<p class="ver">${esc(vt)}</p>` : ''}${gpxK(`gpx/etappes/${l.from}-${l.to}.gpx`, komoot([l.from, l.to], 13))}</div></div>`; }).join('');
   const parts = t.deel ? T.filter(x => x.deel === t.deel && x.id !== t.id) : [];
   const lv = Object.keys(Z).map(k => [k, t.huts.filter(i => by[i].z === k).length]).filter(x => x[1]);
-  const vh = V.tochten[t.id] || {}, gf = (vh.fotos || []).filter(k => k !== t.foto && F[k]);
-  const gal = gf.length ? `<div class="w"><div class="gal">${gf.map(k => `<figure><a href="img/${k}.jpg" target="_blank" rel="noopener">${img(k, true)}</a><figcaption>${esc(F[k].o)}. Foto: <a href="https://unsplash.com/@${F[k].a}${UTM}" target="_blank" rel="noopener">${esc(F[k].n)}</a> / <a href="https://unsplash.com/photos/${F[k].p}${UTM}" target="_blank" rel="noopener">Unsplash</a></figcaption></figure>`).join('')}</div></div>` : '';
-  $('tocht').innerHTML = `<div class="th">${img(t.foto, false, true)}<div class="w"><a href="#tochten">Alle tochten</a><h1>${esc(t.n)}</h1><p class="sub">${esc(t.land)} • ${esc(t.dagen)} • ${esc(t.niveau)}${t.kind ? ` • ${esc(t.kind.k)}` : ''}</p><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Geschat hoogteprofiel van ${esc(t.n)}"></svg></div>${cred(t.foto)}</div>
-  <div class="w"><div class="facts"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span>dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span>${t.dt ? 'km in totaal' : 'km tussen de hutten'}</span></div><div><b>${nf(r10(t.up))}</b><span>meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span>m hoogste punt</span></div><div><b>${t.dt ? t.dt.length - 1 : t.huts.length}</b><span>${t.dt ? `nachten in één hut: ${Z[by[t.s[0]].z]}` : `hutten: ${lv.map(([k, n]) => `${n} ${Z[k]}`).join(', ')}`}</span></div></div>
-  ${gal}<div class="tl"><div><p class="lead2">${esc(t.kort)}</p>${(vh.intro || []).map(x => `<p>${esc(x)}</p>`).join('')}<h2 style="margin-top:36px">Dag voor dag</h2>${days}
-  ${vh.praktisch ? `<h2 style="margin-top:44px">Praktisch</h2><dl class="prak">${vh.praktisch.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-  <p class="note" style="margin-top:24px">Nog niet door ons zelf gelopen. De informatie per hut en per etappe komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p>
-  ${vh.bronnen ? `<h3 style="margin-top:20px">Bronnen</h3><ul class="fl">${vh.bronnen.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}</div>
-  <aside class="side">${t.kind ? `<div class="box kidbox"><h3>Met kinderen</h3><p><b>${esc(t.kind.k)}</b></p><ul class="check">${t.kind.r.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">Onze inschatting uit looptijden, hoogtemeters en routebeschrijvingen, niet zelf gelopen. Kinderen verschillen: kijk vooral naar de langste dag.</p></div>` : ''}<div class="box">${sketch(t)}</div><div class="box"><h3>Let op</h3><ul class="check">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-  <div class="cta" style="margin:0"><a class="btn pri" href="#voorbereiding">Meldbrief voor de hutten</a><a class="btn" href="gpx/${t.id}.gpx" download>GPX van de hele tocht</a><a class="btn" href="${esc(komoot(t.huts, 11))}" target="_blank" rel="noopener">Hele route in Komoot</a></div>
-  ${parts.length ? `<div><h3>Meer rond de Mont Blanc</h3><div class="more">${parts.map(p => `<a href="#tocht-${p.id}"><span>${esc(p.n)}</span><span>${esc(p.dagen)}</span></a>`).join('')}</div></div>` : ''}</aside></div></div>`;
+  const vh = V.tochten[t.id] || {}, gf = (vh.fotos || []).filter(k => k !== t.foto && F[k]).slice(0, 3);
+  const gal = gf.length ? `<section class="w" aria-label="Foto's" style="padding-top:clamp(64px,8vw,110px)"><div class="gal">${gf.map((k, i) => pol(k, F[k].o.split(',')[0], [-2.5, 1.5, -1.5][i], ['4/5', '4/3', '3/2'][i])).join('')}</div></section>` : '';
+  // wegwijzer bij de eerste hut: de volgende twee hutten met looptijd
+  let post = '';
+  if (!t.dt) { const h0 = by[t.items[0].id], sg = []; let tt = 0, via = null;
+   for (const it of t.items) { const l = it.after; if (!l || l.gap || sg.length === 2) break; tt += l.t; sg.push(sign(by[l.to].n, uur(tt), via ? `via ${by[via].n}` : '')); via = l.to; }
+   if (sg.length) post = `<div class="sp"><div class="post"><div class="pole" aria-hidden="true"></div><div class="arms"><span class="here">${esc(h0.n)}${h0.h ? ` ${nf(h0.h)} m` : ''}</span>${sg.join('')}</div></div></div>`; }
+  const P = profPts(t).segs.flat(), pHi = P.reduce((m, q) => q.y > m.y ? q : m, P[0]), pLo = P.reduce((m, q) => q.y < m.y ? q : m, P[0]);
+  const k = t.kind, kc = k ? KN[k.niv][0] : '';
+  const kid = k ? `<div class="kidbox" style="--k:var(${kc})"><div class="l">${kidI(44)}<h2>Met kinderen?</h2><span class="n">${KN[k.niv][1]}${kidAge(k) ? `<small>${kidAge(k)}</small>` : ''}</span></div><ul>${k.r.map(x => `<li>${hs(`var(${kc})`, 18)}<span>${esc(x)}</span></li>`).join('')}</ul><p class="note">Onze inschatting op vaste punten: de langste dag${k.dag ? ` (hier zo'n ${String(k.dag).replace('.', ',')} uur)` : ''}, de moeilijkheid${k.t ? ` (tot ${k.t})` : ''}, kabels of ladders, en of je kunt inkorten. Niet zelf gelopen. Kinderen verschillen: kijk vooral naar de langste dag.</p></div>` : '';
+  $('tocht').innerHTML = `<div class="th hero" style="min-height:clamp(600px,56vw,780px)">${img(t.foto, false, true)}<div class="in"><div class="w hrow"><div class="tx" style="flex:2 1 520px;gap:12px"><nav class="bc" aria-label="Kruimelpad"><a href="#tochten">Tochten</a> / ${esc(t.land)}</nav><h1${t.n.length > 12 ? ' class="lg"' : ''}>${esc(t.n)}</h1><p>${esc(t.kort)}</p>${kidPill(t, true)}</div>${post}<div class="crr">${cred(t.foto)}</div></div></div>${ridge(t.id, 'var(--pine)', 80)}</div>
+  <div style="background:var(--pine)"><section class="w facts" aria-label="Kerngetallen"><div><b>${esc(t.dagen.replace(' dagen', ''))}</b><span class="lab">dagen</span></div><div><b>${km(t.km).replace(' km', '')}</b><span class="lab">${t.dt ? 'km in totaal' : 'km tussen de hutten'}</span></div><div><b>${nf(r10(t.up))}</b><span class="lab">meter stijgen</span></div><div><b>${nf(r10(t.top))}</b><span class="lab">m hoogste punt</span></div>
+  <div class="wide">${t.dt ? `<b>${t.dt.length - 1} ${t.dt.length - 1 === 1 ? 'nacht' : 'nachten'}</b><span class="lab">in één hut</span>${chip(by[t.s[0]].z, `var(--p${by[t.s[0]].z})`)}` : `<b>${t.huts.length} hutten</b>${lv.map(([z, n]) => `${chip(z, `var(--p${z})`)}<small>${n} ${n === 1 ? 'hut' : 'hutten'}</small>`).join('')}`}</div></section></div>
+  <div class="flip">${ridge(t.id, 'var(--pine)', 60)}</div>
+  <section class="w" style="padding-top:56px"><div class="sh" style="margin-bottom:24px;align-items:baseline"><h2 style="font-size:clamp(38px,4vw,56px)">Hoogteprofiel</h2><span style="font:500 15px var(--ui);color:var(--mut)">Hoogste punt ${nf(r10(pHi.y))} m${pHi.hut ? ` bij ${esc(pHi.hut.n)}` : ''} · laagste rond ${nf(r10(pLo.y))} m${pLo.hut ? ` bij ${esc(pLo.hut.n)}` : ''}</span></div><div class="pbox"><svg class="prof" data-t="${t.id}" data-mode="big" role="img" aria-label="Hoogteprofiel van ${esc(t.n)}"></svg></div></section>
+  ${gal}
+  <div class="w tl"><div class="mn"><div class="intro">${(vh.intro || [t.kort]).map(x => `<p>${esc(x)}</p>`).join('')}</div>${kid}
+  <div><h2 style="margin-bottom:28px">Dag voor dag</h2>${days}</div>
+  ${vh.praktisch ? `<div><h2 style="margin-bottom:20px">Praktisch</h2><div class="prak">${vh.praktisch.map(([a, b]) => `<div><h3>${esc(a)}</h3><p>${esc(b)}</p></div>`).join('')}</div><p class="note" style="margin-top:14px">Nog niet door ons zelf gelopen. De informatie per hut en per etappe komt uit online bronnen, stand ${STAND}. Looptijden zonder pauzes.</p></div>` : ''}
+  ${vh.bronnen ? `<div><h2 style="margin-bottom:12px">Bronnen</h2><ul class="fl">${vh.bronnen.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul></div>` : ''}</div>
+  <aside><div class="side"><h2>De route</h2>${sketch(t)}</div><div class="lo"><h2>Let op</h2><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="btns"><a class="btn pri" href="#voorbereiding">Meldbrief voor de hutten</a><a class="btn" href="gpx/${t.id}.gpx" download>GPX van de hele tocht</a><a class="btn" href="${esc(komoot(t.huts, 11))}" target="_blank" rel="noopener">Hele route in Komoot</a></div>
+  ${parts.length ? `<div><h2 style="font-size:32px;margin-bottom:10px">Meer rond de Mont Blanc</h2><div class="morel">${parts.map(p => `<a href="#tocht-${p.id}"><span>${esc(p.n)}</span><span>${esc(p.dagen)}</span></a>`).join('')}</div></div>` : ''}</aside></div>`;
   mountProfiles($('tocht'));
  };
 
@@ -286,14 +321,14 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   const inT = T.filter(t => t.huts.includes(id));
   let fk = inT[0]?.foto, bd = .5;
   if (!fk) { fk = 'rifugio'; for (const t of T) for (const i of t.huts) { const d = Math.hypot(by[i].lat - h.lat, (by[i].lon - h.lon) * .7); if (d < bd) { bd = d; fk = t.foto; } } }
-  $('hut').innerHTML = `<div class="hh" style="--c:var(--${h.z})">${img(fk, false, true)}<div class="w"><a href="#kaart">Terug naar de kaart</a><h1>${esc(h.n)}</h1><span class="badge" style="--c:var(--${h.z})">${dot(h.z)}${Z[h.z]}</span><p style="margin-top:12px;color:#cfe0ea">${esc(h.w)}${h.h ? `, ${nf(h.h)} m` : ''} • ${esc(h.g)}</p></div>${cred(fk)}</div>
+  $('hut').innerHTML = `<div class="hh" style="--c:var(--${h.z});--c2:var(--${h.z}2)">${img(fk, false, true)}<div class="in"><div class="w hrow"><div class="tx" style="gap:14px"><nav class="bc" aria-label="Kruimelpad"><a href="#kaart">Kaart</a> / ${esc(h.g)}</nav><h1${h.n.length > 14 ? ' style="font-size:clamp(48px,6.4vw,96px)"' : ''}>${esc(h.n)}</h1><span class="badge" style="align-self:flex-start">${hs(`var(--${h.z}2)`, 16, '#fff')}${Z[h.z]}</span><p>${esc(h.w)}${h.h ? `, ${nf(h.h)} m` : ''}</p></div><div class="crr">${cred(fk)}</div></div></div>${ridge(inT[0]?.id || 'tmb')}</div>
   <div class="w pad two"><div><p class="quote">${esc(h.t)}</p><p class="note">${ZU[h.z]}${h.ca ? ' De locatie op de kaart is bij benadering.' : ''}</p>
   <h3 style="margin-top:28px">Waar komt dit vandaan?</h3><ul class="src">${(h.b || [{s: 'Bron', u: h.u, w: h.t}]).map(x => `<li><span class="k">${esc(x.s)}</span>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(new URL(x.u).hostname.replace(/^www\./, ''))}</a>` : ''}${x.w ? `<p>${esc(x.w)}</p>` : ''}${x.d ? `<small>Nagekeken op ${esc(x.d)}</small>` : ''}</li>`).join('')}</ul>
   <p class="note">Het niveau baseren we op de sterkste bron hierboven. Weet je iets wat hier niet staat, of is het veranderd? <a href="#ervaringen">Laat het ons weten</a>.</p>
   <p><a href="https://www.openstreetmap.org/?mlat=${h.lat}&mlon=${h.lon}#map=15/${h.lat}/${h.lon}" target="_blank" rel="noopener">OpenStreetMap</a> &middot; <a href="${esc(komoot([id], 14))}" target="_blank" rel="noopener">Komoot</a></p>
   ${inT.length ? `<h3 style="margin-top:28px">Onderdeel van</h3><div class="more">${inT.map(t => `<a href="#tocht-${t.id}"><span>${esc(t.n)}</span><span>${esc(t.dagen)}</span></a>`).join('')}</div>` : ''}
   <div class="cta"><a class="btn" href="#ervaringen">Deel je ervaring met deze hut</a></div></div>
-  <div>${h.z === 'X' ? '<h3>Looptijden</h3><p>Voor deze hut tonen we geen looptijden, omdat hij bij coeliakie minder geschikt is.</p>' : `<h3>Lopen naar andere hutten</h3>${nb.length ? nb.map(x => `<div class="walk" style="grid-template-columns:minmax(0,1fr)"><div class="sg"><span><b>${dot(by[x.id].z)} <a href="#hut-${x.id}">${esc(by[x.id].n)}</a></b></span><span class="t">${uur(x.t)}</span><span>${km(x.m)} • ${r10(x.up)} m op${x.via.length ? ' • via ' + x.via.map(v => esc(by[v].n)).join(' en ') : ''}${x.t3 ? ' • <b>T3</b>' : ''}</span></div></div>`).join('') : '<p>Geen andere hut uit de lijst op loopafstand.</p>'}`}</div></div>`;
+  <div>${h.z === 'X' ? '<h3>Looptijden</h3><p>Voor deze hut tonen we geen looptijden, omdat hij bij coeliakie minder geschikt is.</p>' : `<h2 style="font-size:44px">Lopen naar andere hutten</h2>${nb.length ? `<div class="wk">${nb.map(x => `<a class="sign" href="#hut-${x.id}"><span>${esc(by[x.id].n)}<small>${km(x.m)} • ${nf(r10(x.up))} m op${x.via.length ? ' • via ' + x.via.map(v => esc(by[v].n)).join(' en ') : ''}${x.t3 ? ' • T3' : ''}</small></span><span class="t">${uur(x.t)}</span></a>`).join('')}</div>` : '<p>Geen andere hut uit de lijst op loopafstand.</p>'}`}</div></div>`;
   try { $('e-hut').value = id; } catch (e) {}
  };
 
@@ -372,9 +407,10 @@ Promise.all(['data/hutten.json', 'data/routes.json', 'data/tochten.json', 'data/
   else if (h.startsWith('hut-')) { v = 'hut'; arg = h.slice(4); }
   if (!$('v-' + v)) v = 'start';
   for (const s of document.querySelectorAll('section.v')) s.classList.toggle('on', s.id === 'v-' + v);
+  document.body.classList.toggle('ov', v !== 'kaart');
   const nav = v === 'tocht' ? 'tochten' : v === 'hut' ? 'kaart' : v;
-  for (const a of document.querySelectorAll('nav a')) a.removeAttribute('aria-current');
-  for (const a of document.querySelectorAll('nav a')) if (a.getAttribute('href') === '#' + nav) a.setAttribute('aria-current', 'page');
+  for (const a of document.querySelectorAll('nav.mn a')) a.removeAttribute('aria-current');
+  for (const a of document.querySelectorAll('nav.mn a')) if (a.getAttribute('href') === '#' + nav) a.setAttribute('aria-current', 'page');
   if (v === 'tocht') showTocht(arg);
   if (v === 'hut') showHut(arg);
   if (v === 'kaart') { initMap(); setTimeout(() => map.invalidateSize(), 0); }
